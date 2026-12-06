@@ -1,15 +1,44 @@
 #:schema node_modules/wrangler/config-schema.json
 
 name = "chadfernandez-me"
+main = "./src/worker.ts"
 compatibility_date = "2026-11-13"
-# Required by Workers Builds branch previews; no preview-specific overrides.
-previews = { }
+compatibility_flags = ["nodejs_compat"]
 
-[assets]
-directory = "./dist"
+# Configure EMDASH_ENCRYPTION_KEY via `pnpm wrangler secret put EMDASH_ENCRYPTION_KEY`
+# in production (and in `.dev.vars` for local development).
+
+[[d1_databases]]
+binding = "DB"
+database_name = "chadfernandez-me-db"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "chadfernandez-me-media"
+
+[triggers]
+crons = ["* * * * *"]
 
 [observability]
 enabled = true
 
-# Build-time only (Workers Builds > Settings > Build); not a runtime [vars] entry.
-# BASE_URL = "https://chadfernandez.me"
+# Runtime `BASE_URL` for SSR `astro:env/server` lookups; also set `BASE_URL`
+# as a build-time variable in Workers Builds > Settings > Build.
+# Leave `EMDASH_SITE_URL` unset here so local dev uses `http://localhost:4321`.
+[vars]
+BASE_URL = "https://chadfernandez.me"
+
+# Separate preview resources for Workers Builds branch previews.
+# Before running `wrangler preview`, provision preview resources (`chadfernandez-me-db-preview`,
+# `chadfernandez-me-media-preview`, and `pnpm wrangler kv namespace create chadfernandez-me-preview-session`)
+# and add their IDs (`database_id`, `[[previews.kv_namespaces]]`).
+[[previews.d1_databases]]
+binding = "DB"
+database_name = "chadfernandez-me-db-preview"
+
+[[previews.r2_buckets]]
+binding = "MEDIA"
+bucket_name = "chadfernandez-me-media-preview"
+
+[previews.vars]
+BASE_URL = "https://chadfernandez.me"

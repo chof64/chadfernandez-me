@@ -1,6 +1,8 @@
 import type { APIRoute } from "astro";
 import { siteUrl } from "~/lib/site";
 
+export const prerender = true;
+
 export const GET: APIRoute = () => {
   const url = siteUrl.href.endsWith("/")
     ? siteUrl.href.slice(0, -1)
