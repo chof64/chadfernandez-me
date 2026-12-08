@@ -41,7 +41,7 @@ Run `pnpm build` when changing build config, dependencies, routes, or assets.
 - `pnpm build` requires a production `BASE_URL`; the localhost value is for dev only.
 - Schema: `astro.config.mjs`
 - URL validation: `src/lib/site.ts`
-- Set `BASE_URL=https://chadfernandez.me` in Workers Builds (and in `wrangler.toml` `[vars]` / `[previews.vars]` for SSR `astro:env/server`).
+- Build-time only (`access: "public"` in `astro.config.mjs`): set `BASE_URL=https://chadfernandez.me` in Workers Builds > Settings > Build (not in `wrangler.toml` `[vars]`).
 - Leave `EMDASH_SITE_URL` unset in `wrangler.toml` `[vars]` so local dev on `http://localhost:4321` is not overridden.
 
 ## Metadata

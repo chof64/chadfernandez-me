@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "files": {
-    "includes": ["!emdash-env.d.ts", "!worker-configuration.d.ts"]
+    "includes": ["!emdash-env.d.ts"]
   },
   "linter": {
     "rules": {

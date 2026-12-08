@@ -22,11 +22,9 @@ crons = ["* * * * *"]
 [observability]
 enabled = true
 
-# Runtime `BASE_URL` for SSR `astro:env/server` lookups; also set `BASE_URL`
-# as a build-time variable in Workers Builds > Settings > Build.
+# Build-time only (`BASE_URL` has `access: "public"` in `astro.config.mjs`):
+# set in Workers Builds > Settings > Build, not a runtime `[vars]` entry.
 # Leave `EMDASH_SITE_URL` unset here so local dev uses `http://localhost:4321`.
-[vars]
-BASE_URL = "https://chadfernandez.me"
 
 # Separate preview resources for Workers Builds branch previews.
 # Before running `wrangler preview`, provision preview resources (`chadfernandez-me-db-preview`,
@@ -39,6 +37,3 @@ database_name = "chadfernandez-me-db-preview"
 [[previews.r2_buckets]]
 binding = "MEDIA"
 bucket_name = "chadfernandez-me-media-preview"
-
-[previews.vars]
-BASE_URL = "https://chadfernandez.me"
