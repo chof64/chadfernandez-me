@@ -25,7 +25,7 @@ Deployments run via Cloudflare Workers Builds Git integration:
 - **Deploy command:** `pnpm wrangler deploy`
 - **Secrets:** Set `EMDASH_ENCRYPTION_KEY` under **Settings > Variables and Secrets** (encrypted secret).
 
-`dist/` contains the Cloudflare Worker and static assets (`pnpm wrangler deploy` also works manually).
+`dist/` contains the Cloudflare Worker and static assets (`pnpm wrangler deploy` also works manually). See [DEPLOY.md](/DEPLOY.md) for variables, secrets, SMTP magic-link setup, and preview configuration.
 
 ## License
 

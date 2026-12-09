@@ -10,3 +10,17 @@
 # Leave unset locally so `http://localhost:4321` works out of the box; on Cloudflare Workers
 # EmDash auto-detects `https://<hostname>` during setup.
 # EMDASH_SITE_URL="https://chadfernandez.me"
+
+# Built-in SMTP transport (for production magic links, invites, and notifications).
+# Leave these commented out locally so `pnpm dev` keeps using EmDash's built-in console
+# email provider (prints magic links to the terminal and `GET /_emdash/api/dev/emails`).
+# EMAIL_SMTP_HOST="smtp.example.com"
+# EMAIL_SMTP_PORT="587"
+# EMAIL_SMTP_SECURE="starttls"
+# EMAIL_SMTP_USER="you@example.com"
+# EMAIL_SMTP_PASS="replace_with_smtp_password"
+# EMAIL_SMTP_FROM="Chad Fernandez <noreply@chadfernandez.me>"
+# Alternative to EMAIL_SMTP_FROM:
+# EMAIL_SMTP_FROM_EMAIL="noreply@chadfernandez.me"
+# EMAIL_SMTP_FROM_NAME="Chad Fernandez"
+# EMAIL_SMTP_REPLY_TO="contact@chadfernandez.me"
