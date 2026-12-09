@@ -1,0 +1,26 @@
+# Copy to `.dev.vars` only when you need local Cloudflare Worker runtime secrets.
+# Local `pnpm dev` and `pnpm build` work without this file.
+
+# EmDash plugin secrets encryption key (generate with `pnpm emdash secrets generate`).
+# Set in Cloudflare Dashboard > Workers & Pages > chadfernandez-me > Settings > Variables and Secrets
+# as an encrypted secret in production (and optionally in Previews Base).
+# EMDASH_ENCRYPTION_KEY="emdash_enc_v1_replace_me"
+
+# Optional origin override for EmDash passkeys/CSRF/redirects.
+# Leave unset locally so `http://localhost:4321` works out of the box; on Cloudflare Workers
+# EmDash auto-detects `https://<hostname>` during setup.
+# EMDASH_SITE_URL="https://chadfernandez.me"
+
+# Built-in SMTP transport (for production magic links, invites, and notifications).
+# Leave these commented out locally so `pnpm dev` keeps using EmDash's built-in console
+# email provider (prints magic links to the terminal and `GET /_emdash/api/dev/emails`).
+# EMAIL_SMTP_HOST="smtp.example.com"
+# EMAIL_SMTP_PORT="587"
+# EMAIL_SMTP_SECURE="starttls"
+# EMAIL_SMTP_USER="you@example.com"
+# EMAIL_SMTP_PASS="replace_with_smtp_password"
+# EMAIL_SMTP_FROM="Chad Fernandez <noreply@chadfernandez.me>"
+# Alternative to EMAIL_SMTP_FROM:
+# EMAIL_SMTP_FROM_EMAIL="noreply@chadfernandez.me"
+# EMAIL_SMTP_FROM_NAME="Chad Fernandez"
+# EMAIL_SMTP_REPLY_TO="contact@chadfernandez.me"

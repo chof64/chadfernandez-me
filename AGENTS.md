@@ -1,11 +1,11 @@
 # AGENTS.md
 
 ## Project
-Personal website: Astro 7, Tailwind v4, Biome linting.
+Personal website: Astro 7, EmDash CMS (Cloudflare D1 + R2), Tailwind v4, Biome linting.
 
 ## Critical Rules
 1. Use `~/` path alias for all imports (maps to `src/`)
-2. Prefer `.astro` components; the site has no React runtime.
+2. Prefer `.astro` components for all public pages; React is installed solely for EmDash's `/_emdash/admin` UI.
 3. Keep the existing Tailwind tokens and `globals.css`/`local.css` structure.
 
 ## After Making Changes
@@ -15,23 +15,30 @@ Run `pnpm build` when changing build config, dependencies, routes, or assets.
 ## Commands
 | Command | Action |
 |---------|--------|
-| `pnpm dev` | Dev server |
+| `pnpm dev` | Dev server (also generates `emdash-env.d.ts`) |
 | `pnpm build` | Production build to `dist/` |
 | `pnpm preview` | Preview the build locally |
 | `pnpm wrangler deploy` | Deploy `dist/` to Cloudflare Workers (manual) |
+| `pnpm emdash doctor` | Check EmDash Wrangler/scheduler wiring |
+| `pnpm emdash types` | Regenerate `emdash-env.d.ts` from a running EmDash instance |
 | `pnpm check` | Biome lint |
 | `pnpm check:write` | Fix safe Biome issues |
 | `pnpm check:unsafe` | Fix all Biome issues |
 | `pnpm typecheck` | Astro sync and type check |
 | `pnpm test` | Node test runner for contribution label logic |
 
-## Environment
-- Required in production: `BASE_URL`
-- Local dev default: `http://localhost:4321`
-- `pnpm build` requires a production `BASE_URL`; the localhost value is for dev only.
-- Schema: `astro.config.mjs`
-- URL validation: `src/lib/site.ts`
-- Set `BASE_URL=https://chadfernandez.me` in Workers Builds.
+## EmDash Core & Cloudflare Setup
+- Live content loader: `src/live.config.ts` (`_emdash` collection via `emdashLoader()`).
+- Worker entrypoint: `src/worker.ts` (re-exports `EmDashWorker as default`, `EmDashRoom`, `EmDashRoomSite`, `PluginBridge`).
+- Generated collection types: `emdash-env.d.ts` (committed baseline; regenerated on `pnpm dev` or `pnpm emdash types`).
+- Wrangler bindings (`wrangler.toml`): D1 (`DB` -> `chadfernandez-me-db`), R2 (`MEDIA` -> `chadfernandez-me-media`), Cron (`* * * * *`), plus isolated `[previews]` bindings (`chadfernandez-me-db-preview`, `chadfernandez-me-media-preview`).
+- `@astrojs/cloudflare` binds a `SESSION` KV namespace for EmDash admin sessions (auto-provisioned on `wrangler deploy`; requires a preview `SESSION` KV namespace ID in `[previews]` for `wrangler preview`).
+- Deployed via Cloudflare Dashboard Git integration (**Workers Builds**): `pnpm build` then `pnpm wrangler deploy`.
+
+## Environment & Secrets
+- No build-time env vars are required; `astro.config.mjs` sets `site: "https://chadfernandez.me"`.
+- Runtime secret `EMDASH_ENCRYPTION_KEY`: generate with `pnpm emdash secrets generate` and configure in Cloudflare Dashboard > Settings > Variables and Secrets (and optionally in gitignored `.dev.vars` from `.dev.vars.example` for local dev).
+- Leave `EMDASH_SITE_URL` unset in `wrangler.toml` `[vars]` so local dev on `http://localhost:4321` is not overridden (on Cloudflare Workers, EmDash auto-detects `https://<hostname>` during setup).
 
 ## Metadata
-`layout.astro` uses `siteUrl` from `src/lib/site.ts` for canonical, Open Graph, and Twitter URLs.
+`layout.astro` and `sitemap.xml.ts` use `Astro.site` (from `site` in `astro.config.mjs`, falling back to `Astro.url`) for canonical, Open Graph, Twitter, and sitemap URLs.

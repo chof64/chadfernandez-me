@@ -1,7 +1,6 @@
 ---
 import { Font } from "astro:assets";
 import Header from "~/components/header.astro";
-import { siteUrl } from "~/lib/site";
 import "~/styles/local.css";
 
 interface Props {
@@ -14,6 +13,7 @@ const {
   description = "A self-taught full-stack developer with a BS in Information Technology. Driven by a love for technology and a curiosity to understand how things work. I build apps that aim to help people and communities — and stay active in hackathons, webinars, and the startup scene.",
 } = Astro.props;
 
+const siteUrl = Astro.site ?? Astro.url;
 const canonicalUrl = new URL(Astro.url.pathname, siteUrl);
 const ogImage = new URL("/opengraph-image.png", siteUrl);
 const twitterImage = new URL("/twitter-image.png", siteUrl);
