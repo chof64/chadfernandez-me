@@ -5,8 +5,10 @@ main = "./src/worker.ts"
 compatibility_date = "2026-11-13"
 compatibility_flags = ["nodejs_compat"]
 
-# Configure EMDASH_ENCRYPTION_KEY via `pnpm wrangler secret put EMDASH_ENCRYPTION_KEY`
-# in production (and in `.dev.vars` for local development).
+# Deployed via Cloudflare Workers Builds (Settings > Build).
+# Set `EMDASH_ENCRYPTION_KEY` in Cloudflare Dashboard > Settings > Variables and Secrets
+# (and optionally in `.dev.vars` for local dev). Leave `EMDASH_SITE_URL` unset in
+# `[vars]` so local dev on `http://localhost:4321` is not overridden.
 
 [[d1_databases]]
 binding = "DB"
@@ -21,10 +23,6 @@ crons = ["* * * * *"]
 
 [observability]
 enabled = true
-
-# Build-time only (`BASE_URL` has `access: "public"` in `astro.config.mjs`):
-# set in Workers Builds > Settings > Build, not a runtime `[vars]` entry.
-# Leave `EMDASH_SITE_URL` unset here so local dev uses `http://localhost:4321`.
 
 # Separate preview resources for Workers Builds branch previews.
 # Before running `wrangler preview`, provision preview resources (`chadfernandez-me-db-preview`,

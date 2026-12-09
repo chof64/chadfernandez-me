@@ -33,16 +33,12 @@ Run `pnpm build` when changing build config, dependencies, routes, or assets.
 - Generated collection types: `emdash-env.d.ts` (committed baseline; regenerated on `pnpm dev` or `pnpm emdash types`).
 - Wrangler bindings (`wrangler.toml`): D1 (`DB` -> `chadfernandez-me-db`), R2 (`MEDIA` -> `chadfernandez-me-media`), Cron (`* * * * *`), plus isolated `[previews]` bindings (`chadfernandez-me-db-preview`, `chadfernandez-me-media-preview`).
 - `@astrojs/cloudflare` binds a `SESSION` KV namespace for EmDash admin sessions (auto-provisioned on `wrangler deploy`; requires a preview `SESSION` KV namespace ID in `[previews]` for `wrangler preview`).
-- Local secrets live in `.dev.vars` (gitignored); production encryption key is set with `pnpm wrangler secret put EMDASH_ENCRYPTION_KEY`.
+- Deployed via Cloudflare Dashboard Git integration (**Workers Builds**): `pnpm build` then `pnpm wrangler deploy`.
 
-## Environment
-- Required in production: `BASE_URL`
-- Local dev default: `http://localhost:4321`
-- `pnpm build` requires a production `BASE_URL`; the localhost value is for dev only.
-- Schema: `astro.config.mjs`
-- URL validation: `src/lib/site.ts`
-- Build-time only (`access: "public"` in `astro.config.mjs`): set `BASE_URL=https://chadfernandez.me` in Workers Builds > Settings > Build (not in `wrangler.toml` `[vars]`).
-- Leave `EMDASH_SITE_URL` unset in `wrangler.toml` `[vars]` so local dev on `http://localhost:4321` is not overridden.
+## Environment & Secrets
+- No build-time env vars are required; `astro.config.mjs` sets `site: "https://chadfernandez.me"`.
+- Runtime secret `EMDASH_ENCRYPTION_KEY`: generate with `pnpm emdash secrets generate` and configure in Cloudflare Dashboard > Settings > Variables and Secrets (and optionally in gitignored `.dev.vars` from `.dev.vars.example` for local dev).
+- Leave `EMDASH_SITE_URL` unset in `wrangler.toml` `[vars]` so local dev on `http://localhost:4321` is not overridden (on Cloudflare Workers, EmDash auto-detects `https://<hostname>` during setup).
 
 ## Metadata
-`layout.astro` uses `siteUrl` from `src/lib/site.ts` for canonical, Open Graph, and Twitter URLs.
+`layout.astro` and `sitemap.xml.ts` use `Astro.site` (from `site` in `astro.config.mjs`, falling back to `Astro.url`) for canonical, Open Graph, Twitter, and sitemap URLs.

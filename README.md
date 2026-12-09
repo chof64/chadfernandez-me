@@ -9,15 +9,23 @@ pnpm install
 pnpm dev
 ```
 
-The EmDash admin UI is available locally at `/_emdash/admin`. Put local Wrangler runtime secrets (such as `EMDASH_ENCRYPTION_KEY`, generated with `pnpm emdash secrets generate`) in `.dev.vars`.
+The EmDash admin UI is available locally at `/_emdash/admin`. No `.env` or `.dev.vars` file is required to run locally; if you need local Worker runtime secrets (such as `EMDASH_ENCRYPTION_KEY` from `pnpm emdash secrets generate`), copy `.dev.vars.example` to `.dev.vars`.
 
-Run `pnpm check`, `pnpm typecheck`, and `pnpm test` before committing. For a production build, set `BASE_URL` to the deployed origin:
+Run `pnpm check`, `pnpm typecheck`, and `pnpm test` before committing, and `pnpm build` to verify the production build:
 
 ```sh
-BASE_URL=https://chadfernandez.me pnpm build
+pnpm build
 ```
 
-The Cloudflare Worker and static assets output to `dist/` and deploy to Cloudflare Workers with `pnpm wrangler deploy`.
+## Deployment (Cloudflare Dashboard)
+
+Deployments run via Cloudflare Workers Builds Git integration:
+
+- **Build command:** `pnpm build`
+- **Deploy command:** `pnpm wrangler deploy`
+- **Secrets:** Set `EMDASH_ENCRYPTION_KEY` under **Settings > Variables and Secrets** (encrypted secret).
+
+`dist/` contains the Cloudflare Worker and static assets (`pnpm wrangler deploy` also works manually).
 
 ## License
 
