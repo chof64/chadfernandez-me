@@ -13,25 +13,48 @@ compatibility_flags = ["nodejs_compat"]
 [[d1_databases]]
 binding = "DB"
 database_name = "chadfernandez-me-db"
+database_id = "df083495-5144-47cb-99a9-42fa8f4f380f"
 
 [[r2_buckets]]
 binding = "MEDIA"
 bucket_name = "chadfernandez-me-media"
+
+[[kv_namespaces]]
+binding = "SESSION"
+id = "2daec1811573448f9dfa442c1398bb44"
 
 [triggers]
 crons = ["* * * * *"]
 
 [observability]
 enabled = true
+head_sampling_rate = 1
+redact_query_string = false
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 0.01
+invocation_logs = true
+persist = true
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 0.01
+persist = true
+
+[observability.issues]
+enabled = true
 
 # Separate preview resources for Workers Builds branch previews.
-# Before running `wrangler preview`, provision preview resources (`chadfernandez-me-db-preview`,
-# `chadfernandez-me-media-preview`, and `pnpm wrangler kv namespace create chadfernandez-me-preview-session`)
-# and add their IDs (`database_id`, `[[previews.kv_namespaces]]`).
 [[previews.d1_databases]]
 binding = "DB"
 database_name = "chadfernandez-me-db-preview"
+database_id = "7f0b4355-568e-4200-abf1-0efda5bcc5ad"
 
 [[previews.r2_buckets]]
 binding = "MEDIA"
 bucket_name = "chadfernandez-me-media-preview"
+
+[[previews.kv_namespaces]]
+binding = "SESSION"
+id = "e49ac215b80e4225a86fb9552ffe2e38"
