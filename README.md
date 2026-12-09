@@ -6,7 +6,6 @@
 
 ```sh
 pnpm install
-cp .env.example .env
 pnpm dev
 ```
 
