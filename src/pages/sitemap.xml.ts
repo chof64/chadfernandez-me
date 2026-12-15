@@ -10,8 +10,8 @@ import {
 export const prerender = false;
 
 export const GET: APIRoute = async (context) => {
-  const { locals, url } = context;
-  const settings = await getSafeSiteSettings(locals);
+  const { cache, locals, url } = context;
+  const settings = await getSafeSiteSettings(locals, cache);
 
   let emdashXml: string | null = null;
   if (locals.emdash?.db) {
@@ -29,6 +29,11 @@ export const GET: APIRoute = async (context) => {
     }
   }
 
+  const isDegraded = emdashXml === null;
+  if (isDegraded && cache?.enabled) {
+    cache.set(false);
+  }
+
   const siteUrl = resolveEmDashSiteUrl(settings, locals, url);
   const extraSitemaps =
     CUSTOM_SITEMAP_ROUTES.length > 0
@@ -40,7 +45,8 @@ export const GET: APIRoute = async (context) => {
     status: 200,
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": emdashXml === null ? "no-store" : "public, max-age=3600",
+      "Cache-Control":
+        isDegraded || settings.staging ? "no-store" : "public, max-age=3600",
     },
   });
 };

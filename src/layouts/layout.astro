@@ -17,7 +17,7 @@ const DEFAULT_SITE_NAME = "Chad Fernandez";
 const DEFAULT_DESCRIPTION =
   "A self-taught full-stack developer with a BS in Information Technology. Driven by a love for technology and a curiosity to understand how things work. I build apps that aim to help people and communities — and stay active in hackathons, webinars, and the startup scene.";
 
-const siteSettings = await getSafeSiteSettings(Astro.locals);
+const siteSettings = await getSafeSiteSettings(Astro.locals, Astro.cache);
 const siteName = siteSettings.title || DEFAULT_SITE_NAME;
 const siteUrl = resolveEmDashSiteUrl(
   siteSettings,
@@ -36,19 +36,6 @@ const fallbackImage = siteSettings.seo?.defaultOgImage?.url
   ? undefined
   : new URL("/opengraph-image.png", `${siteUrl}/`).href;
 const hasCmsFavicon = Boolean(siteSettings.favicon?.url);
-
-if (
-  !(
-    Astro.locals.user ||
-    siteSettings.staging ||
-    Astro.response.headers.has("Cache-Control")
-  )
-) {
-  Astro.response.headers.set(
-    "Cache-Control",
-    "public, max-age=60, stale-while-revalidate=300"
-  );
-}
 
 const pageCtx = createPublicPageContext({
   Astro,
