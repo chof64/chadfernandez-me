@@ -44,6 +44,11 @@ export default defineConfig({
       swr: 604_800,
       tags: ["posts", "pages", "emdash:settings", "all"],
     },
+    "/api/github-contributions.json": {
+      maxAge: 3600,
+      swr: 86_400,
+      tags: ["github-contributions"],
+    },
   },
   integrations: [
     react(),

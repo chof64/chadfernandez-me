@@ -1,3 +1,5 @@
+export const GITHUB_USERNAME = "chof64";
+
 export interface Contribution {
   count: number;
   date: string;

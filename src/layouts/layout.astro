@@ -22,6 +22,19 @@ const siteSettings = await getSafeSiteSettings(
   Astro.cache,
   Astro.response.headers
 );
+
+if (
+  !(
+    Astro.locals.user ||
+    siteSettings.staging ||
+    Astro.response.headers.has("Cache-Control")
+  )
+) {
+  Astro.response.headers.set(
+    "Cache-Control",
+    "public, max-age=300, stale-while-revalidate=86400"
+  );
+}
 const siteName = siteSettings.title || DEFAULT_SITE_NAME;
 const siteUrl = resolveEmDashSiteUrl(
   siteSettings,
@@ -61,11 +74,6 @@ const pageCtx = createPublicPageContext({
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {!hasCmsFavicon && <link href="/favicon.ico" rel="icon" />}
-    <link
-      crossorigin
-      href="https://github-contributions-api.jogruber.de"
-      rel="preconnect"
-    >
     <title>{title}</title>
     <meta content="en_US" property="og:locale">
     <EmDashHead page={pageCtx} />
