@@ -1,27 +1,17 @@
 import type { APIRoute } from "astro";
-import { getSiteSettings } from "emdash";
 import { GET as getEmDashSitemapIndex } from "emdash/internal/routes/sitemap.xml";
+import { getSafeSiteSettings, resolveEmDashSiteUrl } from "~/lib/site-settings";
 import {
   CUSTOM_SITEMAP_ROUTES,
   mergeSitemapIndexXml,
-  normalizeSiteUrl,
   STATIC_SITEMAP_PATH,
 } from "~/lib/sitemap";
 
 export const prerender = false;
 
 export const GET: APIRoute = async (context) => {
-  const { locals, site, url } = context;
-
-  let configuredUrl: string | undefined;
-  if (locals.emdash) {
-    try {
-      const settings = await getSiteSettings();
-      configuredUrl = settings.url;
-    } catch {
-      // Fall back to Astro.site / request origin when CMS settings are unavailable.
-    }
-  }
+  const { locals, url } = context;
+  const settings = await getSafeSiteSettings(locals);
 
   let emdashXml: string | null = null;
   if (locals.emdash?.db) {
@@ -29,13 +19,17 @@ export const GET: APIRoute = async (context) => {
       const emdashResponse = await getEmDashSitemapIndex(context);
       if (emdashResponse.ok) {
         emdashXml = await emdashResponse.text();
+      } else {
+        console.error(
+          `[sitemap] EmDash sitemap index returned ${emdashResponse.status}`
+        );
       }
-    } catch {
-      // Serve custom sitemaps even if EmDash collection lookup fails.
+    } catch (error) {
+      console.error("[sitemap] Failed to load EmDash sitemap index:", error);
     }
   }
 
-  const siteUrl = normalizeSiteUrl(configuredUrl || (site ?? url).origin);
+  const siteUrl = resolveEmDashSiteUrl(settings, locals, url);
   const extraSitemaps =
     CUSTOM_SITEMAP_ROUTES.length > 0
       ? [`${siteUrl}${STATIC_SITEMAP_PATH}`]
@@ -46,7 +40,7 @@ export const GET: APIRoute = async (context) => {
     status: 200,
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=3600",
+      "Cache-Control": emdashXml === null ? "no-store" : "public, max-age=3600",
     },
   });
 };

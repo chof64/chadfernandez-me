@@ -1,25 +1,12 @@
 import type { APIRoute } from "astro";
-import { getSiteSettings } from "emdash";
-import {
-  buildUrlsetXml,
-  CUSTOM_SITEMAP_ROUTES,
-  normalizeSiteUrl,
-} from "~/lib/sitemap";
+import { getSafeSiteSettings, resolveEmDashSiteUrl } from "~/lib/site-settings";
+import { buildUrlsetXml, CUSTOM_SITEMAP_ROUTES } from "~/lib/sitemap";
 
 export const prerender = false;
 
-export const GET: APIRoute = async ({ locals, site, url }) => {
-  let configuredUrl: string | undefined;
-  if (locals.emdash) {
-    try {
-      const settings = await getSiteSettings();
-      configuredUrl = settings.url;
-    } catch {
-      // Fall back to Astro.site / request origin when CMS settings are unavailable.
-    }
-  }
-
-  const siteUrl = normalizeSiteUrl(configuredUrl || (site ?? url).origin);
+export const GET: APIRoute = async ({ locals, url }) => {
+  const settings = await getSafeSiteSettings(locals);
+  const siteUrl = resolveEmDashSiteUrl(settings, locals, url);
   const xml = buildUrlsetXml(siteUrl, CUSTOM_SITEMAP_ROUTES);
 
   return new Response(xml, {

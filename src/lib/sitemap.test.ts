@@ -17,15 +17,18 @@ test("normalizes trailing slash from site URL", () => {
   );
 });
 
-test("builds a urlset XML for custom routes", () => {
+test("builds a urlset XML for custom routes and escapes XML characters", () => {
   const xml = buildUrlsetXml("https://chadfernandez.me", [
-    { path: "/" },
-    { path: "/uses", lastmod: "2026-12-15T00:00:00.000Z" },
+    "/",
+    "/uses?tab=hardware&view=full",
   ]);
 
   assert.ok(xml.includes("<loc>https://chadfernandez.me/</loc>"));
-  assert.ok(xml.includes("<loc>https://chadfernandez.me/uses</loc>"));
-  assert.ok(xml.includes("<lastmod>2026-12-15T00:00:00.000Z</lastmod>"));
+  assert.ok(
+    xml.includes(
+      "<loc>https://chadfernandez.me/uses?tab=hardware&amp;view=full</loc>"
+    )
+  );
 });
 
 test("merges static sitemap with EmDash collection sitemaps", () => {
@@ -54,6 +57,40 @@ test("merges static sitemap with EmDash collection sitemaps", () => {
   assert.ok(merged.includes("<lastmod>2026-12-15T07:00:00.000Z</lastmod>"));
   assert.ok(
     merged.includes("<loc>https://chadfernandez.me/sitemap-pages.xml</loc>")
+  );
+});
+
+test("handles an empty EmDash sitemapindex and round-trips escaped XML entities", () => {
+  const emptyEmdashIndex = `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+</sitemapindex>`;
+
+  assert.equal(
+    mergeSitemapIndexXml(emptyEmdashIndex, [
+      "https://chadfernandez.me/sitemap-static.xml",
+    ]),
+    `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>https://chadfernandez.me/sitemap-static.xml</loc>
+  </sitemap>
+</sitemapindex>`
+  );
+
+  const escapedIndex = `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>https://chadfernandez.me/sitemap-posts.xml?a=1&amp;b=2</loc>
+  </sitemap>
+</sitemapindex>`;
+
+  const merged = mergeSitemapIndexXml(escapedIndex, [
+    "https://chadfernandez.me/sitemap-static.xml",
+  ]);
+  assert.ok(
+    merged.includes(
+      "<loc>https://chadfernandez.me/sitemap-posts.xml?a=1&amp;b=2</loc>"
+    )
   );
 });
 

@@ -1,18 +1,11 @@
-export interface CustomSitemapRoute {
-  lastmod?: string;
-  path: string;
-}
-
 export const STATIC_SITEMAP_PATH = "/sitemap-static.xml";
 
 /**
  * Custom (non-CMS) Astro routes included in /sitemap-static.xml.
- * Add new static or custom pages here so they appear alongside EmDash's
+ * Add new static or custom paths here so they appear alongside EmDash's
  * collection sitemaps in /sitemap.xml.
  */
-export const CUSTOM_SITEMAP_ROUTES: readonly CustomSitemapRoute[] = [
-  { path: "/" },
-];
+export const CUSTOM_SITEMAP_ROUTES: readonly string[] = ["/"];
 
 const TRAILING_SLASH_RE = /\/$/;
 const AMP_RE = /&/g;
@@ -53,7 +46,7 @@ export function normalizeSiteUrl(siteUrl: string): string {
 
 export function buildUrlsetXml(
   siteUrl: string,
-  routes: readonly CustomSitemapRoute[]
+  routes: readonly string[]
 ): string {
   const base = `${normalizeSiteUrl(siteUrl)}/`;
   const lines = [
@@ -61,13 +54,10 @@ export function buildUrlsetXml(
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
   ];
 
-  for (const route of routes) {
-    const loc = new URL(route.path, base).href;
+  for (const path of routes) {
+    const loc = new URL(path, base).href;
     lines.push("  <url>");
     lines.push(`    <loc>${escapeXml(loc)}</loc>`);
-    if (route.lastmod) {
-      lines.push(`    <lastmod>${escapeXml(route.lastmod)}</lastmod>`);
-    }
     lines.push("  </url>");
   }
 
