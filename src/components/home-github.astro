@@ -1,7 +1,28 @@
 ---
-import { GITHUB_USERNAME } from "~/lib/contributions";
+import {
+  type Contribution,
+  getMonthLabels,
+  toWeeks,
+} from "~/lib/contributions";
 
-const username = GITHUB_USERNAME;
+interface Props {
+  contributions: Contribution[] | null;
+}
+
+const { contributions } = Astro.props;
+
+const numberFormatter = new Intl.NumberFormat("en-US");
+const weeks = contributions ? toWeeks(contributions) : null;
+const monthLabels = weeks ? getMonthLabels(weeks) : [];
+const total = contributions
+  ? contributions.reduce((sum, contribution) => sum + contribution.count, 0)
+  : 0;
+const formattedTotal = numberFormatter.format(total);
+const unit = total === 1 ? "contribution" : "contributions";
+const totalLabel = contributions
+  ? `${formattedTotal} ${unit} last year`
+  : "Contribution activity unavailable.";
+const gridAriaLabel = `GitHub contribution activity: ${formattedTotal} ${unit} in the last year`;
 ---
 
 <section data-github-card>
@@ -10,179 +31,97 @@ const username = GITHUB_USERNAME;
     <p
       aria-live="polite"
       class="text-muted-foreground text-xs tabular-nums"
+      data-default-label={totalLabel}
       data-github-total
     >
-      Loading contributions…
+      {totalLabel}
     </p>
   </div>
 
-  <div class="mt-5">
-    <div
-      aria-describedby="contribution-scroll-hint"
-      aria-label="GitHub contribution activity for the last year"
-      class="overflow-x-auto overscroll-x-contain rounded-sm [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-4"
-      data-github-scroll
-      role="region"
-      tabindex="0"
-    >
-      <div class="w-max sm:w-full" data-github-canvas>
-        <div
-          aria-hidden="true"
-          class="grid h-3 grid-cols-[repeat(var(--contribution-weeks,53),10px)] gap-[3px] text-[10px] text-muted-foreground leading-none sm:grid-cols-[repeat(var(--contribution-weeks,53),minmax(0,1fr))] sm:gap-0.5"
-          data-github-months
-        ></div>
-        <div
-          aria-busy="true"
-          aria-label="GitHub contribution activity for the last year"
-          class="mt-2 grid min-h-[88px] grid-flow-col grid-rows-[repeat(7,auto)] grid-cols-[repeat(var(--contribution-weeks,53),10px)] gap-[3px] bg-muted/20 motion-safe:animate-pulse sm:min-h-[78px] sm:grid-cols-[repeat(var(--contribution-weeks,53),minmax(0,1fr))] sm:gap-0.5"
-          data-github-grid
-          role="img"
-        ></div>
-      </div>
-    </div>
-    <p
-      class="mt-3 text-muted-foreground text-xs sm:hidden"
-      id="contribution-scroll-hint"
-    >
-      Swipe for earlier weeks
-    </p>
-    <noscript>
-      <p class="mt-3 text-muted-foreground text-xs">
-        Enable JavaScript to see contribution activity, or{" "}
-        <a
-          class="underline hover:text-foreground"
-          href={`https://github.com/${username}`}
-          rel="noopener noreferrer"
-          target="_blank"
-          >view it on GitHub</a
-        >.
+  {weeks && (
+    <div class="mt-5">
+      <section
+        aria-describedby="contribution-scroll-hint"
+        aria-label="GitHub contribution activity for the last year"
+        class="overflow-x-auto overscroll-x-contain rounded-sm [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-4"
+        data-github-scroll
+        style={`--contribution-weeks:${weeks.length}`}
+        tabindex="0"
+      >
+        <div class="w-max sm:w-full" data-github-canvas>
+          <div
+            aria-hidden="true"
+            class="grid h-3 grid-cols-[repeat(var(--contribution-weeks,53),10px)] gap-[3px] text-[10px] text-muted-foreground leading-none sm:grid-cols-[repeat(var(--contribution-weeks,53),minmax(0,1fr))] sm:gap-0.5"
+          >
+            {monthLabels.map(({ label, start, end }) => (
+              <span
+                class="truncate"
+                style={`grid-column:${start + 1}/${end + 1}`}
+              >
+                {label}
+              </span>
+            ))}
+          </div>
+          <div
+            aria-label={gridAriaLabel}
+            class="mt-2 grid min-h-[88px] grid-flow-col grid-cols-[repeat(var(--contribution-weeks,53),10px)] grid-rows-[repeat(7,auto)] gap-[3px] *:aspect-square *:rounded-[2px] *:bg-(--github-0) *:hover:outline-1 *:hover:outline-foreground *:hover:outline-offset-1 *:data-[level=1]:bg-(--github-1) *:data-[level=2]:bg-(--github-2) *:data-[level=3]:bg-(--github-3) *:data-[level=4]:bg-(--github-4) sm:min-h-[78px] sm:grid-cols-[repeat(var(--contribution-weeks,53),minmax(0,1fr))] sm:gap-0.5"
+            data-github-grid
+            role="img"
+          >
+            {weeks.flat().map((contribution) =>
+              contribution ? (
+                <div
+                  aria-hidden="true"
+                  data-count={contribution.count}
+                  data-date={contribution.date}
+                  data-level={contribution.level}
+                />
+              ) : (
+                <div aria-hidden="true" class="invisible" />
+              )
+            )}
+          </div>
+        </div>
+      </section>
+      <p
+        class="mt-3 text-muted-foreground text-xs sm:hidden"
+        id="contribution-scroll-hint"
+      >
+        Swipe for earlier weeks
       </p>
-    </noscript>
-  </div>
+    </div>
+  )}
 </section>
 
 <script>
-  import {
-    type Contribution,
-    contributionCellClass,
-    contributionDayLabel,
-    getMonthLabels,
-    isContribution,
-    toWeeks,
-  } from "~/lib/contributions";
-
-  const numberFormatter = new Intl.NumberFormat("en-US");
-
-  const cellHtml = (contribution: Contribution | null) =>
-    contribution
-      ? `<div class="${contributionCellClass}" aria-hidden="true" data-level="${contribution.level}" data-date="${contribution.date}" data-count="${contribution.count}"></div>`
-      : `<div class="${contributionCellClass} invisible" aria-hidden="true"></div>`;
+  import { contributionDayLabel } from "~/lib/contributions";
 
   const card = document.querySelector<HTMLElement>("[data-github-card]");
+  const totalElement = card?.querySelector<HTMLElement>("[data-github-total]");
+  const gridElement = card?.querySelector<HTMLElement>("[data-github-grid]");
+  const scrollElement = card?.querySelector<HTMLElement>(
+    "[data-github-scroll]"
+  );
 
-  if (card) {
-    const totalElement = card.querySelector<HTMLElement>("[data-github-total]");
-    const monthsElement = card.querySelector<HTMLElement>(
-      "[data-github-months]"
-    );
-    const gridElement = card.querySelector<HTMLElement>("[data-github-grid]");
-    const scrollElement = card.querySelector<HTMLElement>(
-      "[data-github-scroll]"
-    );
-    const hintElement = card.querySelector<HTMLElement>(
-      "#contribution-scroll-hint"
-    );
+  if (totalElement && gridElement && scrollElement) {
+    const defaultLabel = totalElement.dataset.defaultLabel ?? "";
 
-    if (
-      totalElement &&
-      monthsElement &&
-      gridElement &&
-      scrollElement &&
-      hintElement
-    ) {
-      const load = async () => {
-        const response = await fetch("/api/github-contributions.json", {
-          signal: AbortSignal.timeout(8000),
-        });
+    gridElement.onpointerover = (event) => {
+      if (event.pointerType === "touch") {
+        return;
+      }
 
-        if (!response.ok) {
-          throw new Error("Contribution request failed");
-        }
+      const { date, count } = (event.target as HTMLElement).dataset;
 
-        const payload = (await response.json()) as {
-          contributions?: unknown;
-        };
+      if (date && count !== undefined) {
+        totalElement.textContent = contributionDayLabel(date, Number(count));
+      }
+    };
 
-        if (
-          !Array.isArray(payload.contributions) ||
-          payload.contributions.length === 0 ||
-          !payload.contributions.every(isContribution)
-        ) {
-          throw new Error("Invalid contribution response");
-        }
+    gridElement.onpointerleave = () => {
+      totalElement.textContent = defaultLabel;
+    };
 
-        const contributions = payload.contributions;
-        const weeks = toWeeks(contributions);
-
-        gridElement.innerHTML = weeks.flat().map(cellHtml).join("");
-        gridElement.classList.remove(
-          "motion-safe:animate-pulse",
-          "bg-muted/20"
-        );
-        gridElement.removeAttribute("aria-busy");
-        scrollElement.style.setProperty(
-          "--contribution-weeks",
-          String(weeks.length)
-        );
-
-        const total = contributions.reduce(
-          (sum, contribution) => sum + contribution.count,
-          0
-        );
-        const formattedTotal = numberFormatter.format(total);
-        const unit = total === 1 ? "contribution" : "contributions";
-        const totalLabel = `${formattedTotal} ${unit} last year`;
-
-        totalElement.textContent = totalLabel;
-        gridElement.setAttribute(
-          "aria-label",
-          `GitHub contribution activity: ${formattedTotal} ${unit} in the last year`
-        );
-
-        monthsElement.innerHTML = getMonthLabels(weeks)
-          .map(
-            ({ label, start, end }) =>
-              `<span class="truncate" style="grid-column:${start + 1}/${end + 1}">${label}</span>`
-          )
-          .join("");
-
-        gridElement.onpointerover = (event) => {
-          if (event.pointerType === "touch") {
-            return;
-          }
-
-          const { date, count } = (event.target as HTMLElement).dataset;
-
-          if (date && count !== undefined) {
-            totalElement.textContent = contributionDayLabel(
-              date,
-              Number(count)
-            );
-          }
-        };
-
-        gridElement.onpointerleave = () => {
-          totalElement.textContent = totalLabel;
-        };
-
-        scrollElement.scrollLeft = scrollElement.scrollWidth;
-      };
-
-      load().catch(() => {
-        totalElement.textContent = "Contribution activity unavailable.";
-        scrollElement.hidden = true;
-        hintElement.hidden = true;
-      });
-    }
+    scrollElement.scrollLeft = scrollElement.scrollWidth;
   }
 </script>

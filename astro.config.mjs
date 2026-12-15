@@ -20,7 +20,7 @@ export default defineConfig({
   },
   routeRules: {
     "/": {
-      maxAge: 86_400,
+      maxAge: 3600,
       swr: 604_800,
       tags: ["posts", "pages", "emdash:settings", "all"],
     },
@@ -43,11 +43,6 @@ export default defineConfig({
       maxAge: 86_400,
       swr: 604_800,
       tags: ["posts", "pages", "emdash:settings", "all"],
-    },
-    "/api/github-contributions.json": {
-      maxAge: 3600,
-      swr: 86_400,
-      tags: ["github-contributions"],
     },
   },
   integrations: [

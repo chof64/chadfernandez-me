@@ -4,6 +4,16 @@ import ContactLink from "~/components/contact-link.astro";
 import HomeGitHub from "~/components/home-github.astro";
 import HomeSkills from "~/components/home-skills.astro";
 import Layout from "~/layouts/layout.astro";
+import { fetchGitHubContributions } from "~/lib/contributions";
+
+const contributions = await fetchGitHubContributions();
+
+if (!contributions) {
+  if (Astro.cache?.enabled) {
+    Astro.cache.set({ maxAge: 60, swr: 0 });
+  }
+  Astro.response.headers.set("Cache-Control", "no-store");
+}
 ---
 
 <Layout breadcrumbs={[]}>
@@ -45,7 +55,7 @@ import Layout from "~/layouts/layout.astro";
     </section>
 
     <div class="mt-16">
-      <HomeGitHub />
+      <HomeGitHub contributions={contributions} />
 
       <HomeSkills />
 

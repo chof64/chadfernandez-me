@@ -1,13 +1,13 @@
 export const GITHUB_USERNAME = "chof64";
 
+const CONTRIBUTIONS_API_URL = `https://github-contributions-api.jogruber.de/v4/${GITHUB_USERNAME}?y=last`;
+const CONTRIBUTIONS_TIMEOUT_MS = 4000;
+
 export interface Contribution {
   count: number;
   date: string;
   level: number;
 }
-
-export const contributionCellClass =
-  "aspect-square rounded-[2px] bg-(--github-0) data-[level=1]:bg-(--github-1) data-[level=2]:bg-(--github-2) data-[level=3]:bg-(--github-3) data-[level=4]:bg-(--github-4) hover:outline-1 hover:outline-offset-1 hover:outline-foreground";
 
 const monthFormatter = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -44,6 +44,45 @@ export const isContribution = (value: unknown): value is Contribution => {
     record.level >= 0 &&
     record.level <= 4
   );
+};
+
+export const parseContributionsPayload = (
+  payload: unknown
+): Contribution[] | null => {
+  if (typeof payload !== "object" || payload === null) {
+    return null;
+  }
+
+  const { contributions } = payload as { contributions?: unknown };
+
+  if (
+    !Array.isArray(contributions) ||
+    contributions.length === 0 ||
+    !contributions.every(isContribution)
+  ) {
+    return null;
+  }
+
+  return contributions;
+};
+
+export const fetchGitHubContributions = async (
+  fetchImpl: typeof fetch = fetch
+): Promise<Contribution[] | null> => {
+  try {
+    const response = await fetchImpl(CONTRIBUTIONS_API_URL, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(CONTRIBUTIONS_TIMEOUT_MS),
+    });
+
+    if (!response.ok) {
+      return null;
+    }
+
+    return parseContributionsPayload(await response.json());
+  } catch {
+    return null;
+  }
 };
 
 export const toWeeks = (contributions: Contribution[]) => {
