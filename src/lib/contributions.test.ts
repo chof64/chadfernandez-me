@@ -97,9 +97,17 @@ test("keeps a 371-day payload as 53 weeks", () => {
   assert.equal(weeks[52]?.[6]?.date, "2026-11-14");
 });
 
-test("rejects an invalid contribution level", () => {
+test("rejects an invalid contribution level or calendar date", () => {
   assert.equal(
     isContribution({ count: 1, date: "2026-11-09", level: 5 }),
+    false
+  );
+  assert.equal(
+    isContribution({ count: 1, date: "2026-99-99", level: 1 }),
+    false
+  );
+  assert.equal(
+    isContribution({ count: 1, date: "2026-02-31", level: 1 }),
     false
   );
 });

@@ -5,18 +5,38 @@ import HomeGitHub from "~/components/home-github.astro";
 import HomeSkills from "~/components/home-skills.astro";
 import Layout from "~/layouts/layout.astro";
 import { fetchGitHubContributions } from "~/lib/contributions";
+import { getSafeSiteSettings } from "~/lib/site-settings";
 
-const contributions = await fetchGitHubContributions();
+const [contributions, siteSettings] = await Promise.all([
+  fetchGitHubContributions(),
+  getSafeSiteSettings(Astro.locals, Astro.cache, Astro.response.headers),
+]);
 
-if (!contributions) {
-  if (Astro.cache?.enabled) {
-    Astro.cache.set({ maxAge: 60, swr: 0 });
+if (
+  !(
+    Astro.locals.user ||
+    siteSettings.staging ||
+    Astro.response.headers.has("Cache-Control")
+  )
+) {
+  if (contributions) {
+    Astro.response.headers.set(
+      "Cache-Control",
+      "public, max-age=300, stale-while-revalidate=86400"
+    );
+  } else {
+    if (Astro.cache?.enabled) {
+      Astro.cache.set({ maxAge: 60, swr: 0 });
+    }
+    Astro.response.headers.set(
+      "Cache-Control",
+      "public, max-age=0, must-revalidate"
+    );
   }
-  Astro.response.headers.set("Cache-Control", "no-store");
 }
 ---
 
-<Layout breadcrumbs={[]}>
+<Layout breadcrumbs={[]} siteSettings={siteSettings}>
   <div class="mx-auto my-16 max-w-2xl px-8">
     <section class="mt-24 text-center">
       <div class="animate-fade-up opacity-0">

@@ -23,7 +23,6 @@ try {
   if (Astro.cache?.enabled) {
     Astro.cache.set(false);
   }
-  Astro.response.headers.set("Cache-Control", "no-store");
 }
 
 const currentPath = normalizePath(Astro.url.pathname);

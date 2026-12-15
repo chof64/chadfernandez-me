@@ -1,6 +1,5 @@
-export const GITHUB_USERNAME = "chof64";
-
-const CONTRIBUTIONS_API_URL = `https://github-contributions-api.jogruber.de/v4/${GITHUB_USERNAME}?y=last`;
+const CONTRIBUTIONS_API_URL =
+  "https://github-contributions-api.jogruber.de/v4/chof64?y=last";
 const CONTRIBUTIONS_TIMEOUT_MS = 4000;
 
 export interface Contribution {
@@ -26,6 +25,17 @@ export const contributionDayLabel = (date: string, count: number) =>
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+const isValidIsoDate = (value: string) => {
+  if (!ISO_DATE.test(value)) {
+    return false;
+  }
+
+  const parsed = dateFromIso(value);
+  return (
+    !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(value)
+  );
+};
+
 export const isContribution = (value: unknown): value is Contribution => {
   if (typeof value !== "object" || value === null) {
     return false;
@@ -35,7 +45,7 @@ export const isContribution = (value: unknown): value is Contribution => {
 
   return (
     typeof record.date === "string" &&
-    ISO_DATE.test(record.date) &&
+    isValidIsoDate(record.date) &&
     typeof record.count === "number" &&
     Number.isInteger(record.count) &&
     record.count >= 0 &&
@@ -76,11 +86,18 @@ export const fetchGitHubContributions = async (
     });
 
     if (!response.ok) {
+      console.error(`[github] Contributions API returned ${response.status}`);
       return null;
     }
 
-    return parseContributionsPayload(await response.json());
-  } catch {
+    const contributions = parseContributionsPayload(await response.json());
+    if (!contributions) {
+      console.error("[github] Contributions API returned an invalid payload");
+    }
+
+    return contributions;
+  } catch (error) {
+    console.error("[github] Failed to fetch contributions:", error);
     return null;
   }
 };
