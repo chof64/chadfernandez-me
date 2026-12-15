@@ -4,8 +4,10 @@ import {
   type Contribution,
   contributionDayLabel,
   dateFromIso,
+  fetchGitHubContributions,
   getMonthLabels,
   isContribution,
+  parseContributionsPayload,
   toWeeks,
 } from "./contributions.ts";
 
@@ -95,9 +97,17 @@ test("keeps a 371-day payload as 53 weeks", () => {
   assert.equal(weeks[52]?.[6]?.date, "2026-11-14");
 });
 
-test("rejects an invalid contribution level", () => {
+test("rejects an invalid contribution level or calendar date", () => {
   assert.equal(
     isContribution({ count: 1, date: "2026-11-09", level: 5 }),
+    false
+  );
+  assert.equal(
+    isContribution({ count: 1, date: "2026-99-99", level: 1 }),
+    false
+  );
+  assert.equal(
+    isContribution({ count: 1, date: "2026-02-31", level: 1 }),
     false
   );
 });
@@ -111,4 +121,36 @@ test("formats a contribution day label", () => {
     contributionDayLabel("2026-11-10", 1),
     "1 contribution on Nov 10, 2026"
   );
+});
+
+test("parses valid contribution payloads and rejects invalid ones", () => {
+  const valid = [{ count: 3, date: "2026-11-10", level: 2 }];
+
+  assert.deepEqual(parseContributionsPayload({ contributions: valid }), valid);
+  assert.equal(parseContributionsPayload({ contributions: [] }), null);
+  assert.equal(parseContributionsPayload(null), null);
+  assert.equal(
+    parseContributionsPayload({
+      contributions: [{ count: -1, date: "2026-11-10", level: 0 }],
+    }),
+    null
+  );
+});
+
+test("fetches GitHub contributions and returns null on failure", async () => {
+  const valid = [{ count: 1, date: "2026-11-10", level: 1 }];
+  const okFetch = (() =>
+    Promise.resolve(
+      new Response(JSON.stringify({ contributions: valid }), { status: 200 })
+    )) as unknown as typeof fetch;
+  const failFetch = (() =>
+    Promise.resolve(
+      new Response("error", { status: 503 })
+    )) as unknown as typeof fetch;
+  const throwFetch = (() =>
+    Promise.reject(new Error("timeout"))) as unknown as typeof fetch;
+
+  assert.deepEqual(await fetchGitHubContributions(okFetch), valid);
+  assert.equal(await fetchGitHubContributions(failFetch), null);
+  assert.equal(await fetchGitHubContributions(throwFetch), null);
 });

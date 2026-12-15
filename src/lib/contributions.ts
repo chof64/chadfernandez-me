@@ -1,11 +1,12 @@
+const CONTRIBUTIONS_API_URL =
+  "https://github-contributions-api.jogruber.de/v4/chof64?y=last";
+const CONTRIBUTIONS_TIMEOUT_MS = 4000;
+
 export interface Contribution {
   count: number;
   date: string;
   level: number;
 }
-
-export const contributionCellClass =
-  "aspect-square rounded-[2px] bg-(--github-0) data-[level=1]:bg-(--github-1) data-[level=2]:bg-(--github-2) data-[level=3]:bg-(--github-3) data-[level=4]:bg-(--github-4) hover:outline-1 hover:outline-offset-1 hover:outline-foreground";
 
 const monthFormatter = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -24,6 +25,17 @@ export const contributionDayLabel = (date: string, count: number) =>
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+const isValidIsoDate = (value: string) => {
+  if (!ISO_DATE.test(value)) {
+    return false;
+  }
+
+  const parsed = dateFromIso(value);
+  return (
+    !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(value)
+  );
+};
+
 export const isContribution = (value: unknown): value is Contribution => {
   if (typeof value !== "object" || value === null) {
     return false;
@@ -33,7 +45,7 @@ export const isContribution = (value: unknown): value is Contribution => {
 
   return (
     typeof record.date === "string" &&
-    ISO_DATE.test(record.date) &&
+    isValidIsoDate(record.date) &&
     typeof record.count === "number" &&
     Number.isInteger(record.count) &&
     record.count >= 0 &&
@@ -42,6 +54,52 @@ export const isContribution = (value: unknown): value is Contribution => {
     record.level >= 0 &&
     record.level <= 4
   );
+};
+
+export const parseContributionsPayload = (
+  payload: unknown
+): Contribution[] | null => {
+  if (typeof payload !== "object" || payload === null) {
+    return null;
+  }
+
+  const { contributions } = payload as { contributions?: unknown };
+
+  if (
+    !Array.isArray(contributions) ||
+    contributions.length === 0 ||
+    !contributions.every(isContribution)
+  ) {
+    return null;
+  }
+
+  return contributions;
+};
+
+export const fetchGitHubContributions = async (
+  fetchImpl: typeof fetch = fetch
+): Promise<Contribution[] | null> => {
+  try {
+    const response = await fetchImpl(CONTRIBUTIONS_API_URL, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(CONTRIBUTIONS_TIMEOUT_MS),
+    });
+
+    if (!response.ok) {
+      console.error(`[github] Contributions API returned ${response.status}`);
+      return null;
+    }
+
+    const contributions = parseContributionsPayload(await response.json());
+    if (!contributions) {
+      console.error("[github] Contributions API returned an invalid payload");
+    }
+
+    return contributions;
+  } catch (error) {
+    console.error("[github] Failed to fetch contributions:", error);
+    return null;
+  }
 };
 
 export const toWeeks = (contributions: Contribution[]) => {

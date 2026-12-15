@@ -20,7 +20,7 @@ export default defineConfig({
   },
   routeRules: {
     "/": {
-      maxAge: 86_400,
+      maxAge: 3600,
       swr: 604_800,
       tags: ["posts", "pages", "emdash:settings", "all"],
     },
