@@ -1,8 +1,28 @@
 ---
+import { getMenuWithCacheHint, type MenuItem } from "emdash";
+
+const TRAILING_SLASH_RE = /\/+$/;
+const normalizePath = (path: string) =>
+  path.length > 1 ? path.replace(TRAILING_SLASH_RE, "") : path;
+
+const fallbackItems: MenuItem[] = [
+  { id: "home", label: "Home", url: "/", children: [] },
+];
+
+const { data: menu, cacheHint } = await getMenuWithCacheHint("primary");
+if (Astro.cache?.enabled) {
+  Astro.cache.set(cacheHint);
+}
+
+const menuItems = menu?.items.length ? menu.items : fallbackItems;
+const currentPath = normalizePath(Astro.url.pathname);
+
 const themeToggleClass =
   "rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
 const menuButtonClass =
   "group inline-flex h-9 shrink-0 select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-4xl border border-transparent px-3 font-medium text-sm transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-expanded:bg-muted aria-expanded:text-foreground";
+const menuLinkClass =
+  "pt-2 pb-3 font-medium text-muted-foreground/90 text-xl hover:text-foreground aria-[current=page]:text-foreground";
 ---
 
 <header class="relative z-50 mx-auto max-w-2xl px-8 py-4">
@@ -80,13 +100,25 @@ const menuButtonClass =
   >
     <div class="h-full">
       <div class="mx-auto my-6 max-w-2xl px-6">
-        <div class="flex flex-col gap-3">
-          <a
-            class="pt-2 pb-3 font-medium text-muted-foreground/90 text-xl hover:text-foreground"
-            href="/"
-            >Home</a
-          >
-        </div>
+        <nav aria-label="Primary navigation" class="flex flex-col gap-3">
+          {menuItems.map((item) => (
+            <a
+              aria-current={
+                item.url.startsWith("/") &&
+                normalizePath(item.url) === currentPath
+                  ? "page"
+                  : undefined
+              }
+              href={item.url}
+              class:list={[menuLinkClass, item.cssClasses]}
+              rel={item.target === "_blank" ? "noopener noreferrer" : undefined}
+              target={item.target}
+              title={item.titleAttr}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
       </div>
     </div>
   </div>
