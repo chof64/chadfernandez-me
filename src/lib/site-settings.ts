@@ -8,30 +8,32 @@ export type SafeSiteSettings = Awaited<
 
 export async function getSafeSiteSettings(
   locals: App.Locals,
-  cache?: APIContext["cache"]
+  cache?: APIContext["cache"],
+  responseHeaders?: Headers
 ): Promise<SafeSiteSettings> {
-  if (!locals.emdash) {
+  const disableCache = () => {
     if (cache?.enabled) {
       cache.set(false);
     }
+    responseHeaders?.set("Cache-Control", "no-store");
+  };
+
+  if (!locals.emdash) {
+    disableCache();
     return {};
   }
 
   try {
     const { data, cacheHint } = await getSiteSettingsWithCacheHint();
-    if (cache?.enabled) {
-      if (data.staging) {
-        cache.set(false);
-      } else {
-        cache.set(cacheHint);
-      }
+    if (data.staging) {
+      disableCache();
+    } else if (cache?.enabled) {
+      cache.set(cacheHint);
     }
     return data;
   } catch (error) {
     console.error("[emdash] Failed to load site settings:", error);
-    if (cache?.enabled) {
-      cache.set(false);
-    }
+    disableCache();
     return {};
   }
 }

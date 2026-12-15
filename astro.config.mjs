@@ -22,7 +22,7 @@ export default defineConfig({
     "/": {
       maxAge: 86_400,
       swr: 604_800,
-      tags: ["emdash:settings", "all"],
+      tags: ["posts", "pages", "emdash:settings", "all"],
     },
     "/robots.txt": {
       maxAge: 86_400,
