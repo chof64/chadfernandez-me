@@ -19,7 +19,31 @@ export default defineConfig({
     provider: cacheCloudflare(),
   },
   routeRules: {
-    "/": { maxAge: 86_400, swr: 604_800, tags: ["pages", "posts"] },
+    "/": {
+      maxAge: 86_400,
+      swr: 604_800,
+      tags: ["posts", "pages", "emdash:settings", "all"],
+    },
+    "/robots.txt": {
+      maxAge: 86_400,
+      swr: 604_800,
+      tags: ["emdash:settings", "all"],
+    },
+    "/sitemap.xml": {
+      maxAge: 86_400,
+      swr: 604_800,
+      tags: ["posts", "pages", "emdash:settings", "all"],
+    },
+    "/sitemap-static.xml": {
+      maxAge: 86_400,
+      swr: 604_800,
+      tags: ["emdash:settings", "all"],
+    },
+    "/sitemap-[collection].xml": {
+      maxAge: 86_400,
+      swr: 604_800,
+      tags: ["posts", "pages", "emdash:settings", "all"],
+    },
   },
   integrations: [
     react(),
