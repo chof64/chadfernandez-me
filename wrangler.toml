@@ -13,7 +13,7 @@ compatibility_flags = ["nodejs_compat"]
 [[d1_databases]]
 binding = "DB"
 database_name = "chadfernandez-me-db"
-database_id = "df083495-5144-47cb-99a9-42fa8f4f380f"
+database_id = "de3d94bd-bf8c-44b6-992f-c8db9852221b"
 
 [[r2_buckets]]
 binding = "MEDIA"
