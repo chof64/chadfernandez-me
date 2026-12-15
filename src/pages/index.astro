@@ -1,6 +1,4 @@
 ---
-export const prerender = true;
-
 import { Image } from "astro:assets";
 import heroPortrait from "~/assets/hero-portrait.jpeg";
 import ContactLink from "~/components/contact-link.astro";
@@ -9,7 +7,7 @@ import HomeSkills from "~/components/home-skills.astro";
 import Layout from "~/layouts/layout.astro";
 ---
 
-<Layout>
+<Layout breadcrumbs={[]}>
   <div class="mx-auto my-16 max-w-2xl px-8">
     <section class="mt-24 text-center">
       <div class="animate-fade-up opacity-0">

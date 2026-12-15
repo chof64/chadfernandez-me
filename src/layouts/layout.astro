@@ -1,22 +1,86 @@
 ---
 import { Font } from "astro:assets";
+import {
+  type BreadcrumbItem,
+  getSiteSettings,
+  type PublicPageContext,
+} from "emdash";
+import { createPublicPageContext } from "emdash/page";
+import { EmDashBodyEnd, EmDashBodyStart, EmDashHead } from "emdash/ui";
 import Header from "~/components/header.astro";
+import { normalizeSiteUrl } from "~/lib/sitemap";
 import "~/styles/local.css";
 
 interface Props {
+  articleMeta?: PublicPageContext["articleMeta"];
+  breadcrumbs?: BreadcrumbItem[];
+  canonical?: string | null;
+  content?: PublicPageContext["content"];
   description?: string;
+  image?: string | null;
+  kind?: PublicPageContext["kind"];
+  pageTitle?: string | null;
+  pageType?: string;
+  seo?: PublicPageContext["seo"];
   title?: string;
 }
 
+const DEFAULT_SITE_NAME = "Chad Fernandez";
+const DEFAULT_DESCRIPTION =
+  "A self-taught full-stack developer with a BS in Information Technology. Driven by a love for technology and a curiosity to understand how things work. I build apps that aim to help people and communities — and stay active in hackathons, webinars, and the startup scene.";
+
+let siteSettings: Awaited<ReturnType<typeof getSiteSettings>> = {};
+if (Astro.locals.emdash) {
+  try {
+    siteSettings = await getSiteSettings();
+  } catch {
+    // Fall back to static defaults when CMS settings aren't initialized yet.
+  }
+}
+
+const siteName = siteSettings.title || DEFAULT_SITE_NAME;
+const siteUrl = normalizeSiteUrl(
+  siteSettings.url || (Astro.site ?? Astro.url).origin
+);
+
 const {
-  title = "Chad Fernandez",
-  description = "A self-taught full-stack developer with a BS in Information Technology. Driven by a love for technology and a curiosity to understand how things work. I build apps that aim to help people and communities — and stay active in hackathons, webinars, and the startup scene.",
+  articleMeta,
+  breadcrumbs,
+  canonical,
+  content,
+  description = DEFAULT_DESCRIPTION,
+  image,
+  kind = content ? "content" : "custom",
+  pageTitle,
+  pageType,
+  seo,
+  title = siteName,
 } = Astro.props;
 
-const siteUrl = Astro.site ?? Astro.url;
-const canonicalUrl = new URL(Astro.url.pathname, siteUrl);
-const ogImage = new URL("/opengraph-image.png", siteUrl);
-const twitterImage = new URL("/twitter-image.png", siteUrl);
+const canonicalUrl =
+  canonical ?? new URL(Astro.url.pathname, `${siteUrl}/`).href;
+const fallbackImage = siteSettings.seo?.defaultOgImage?.url
+  ? undefined
+  : new URL("/opengraph-image.png", `${siteUrl}/`).href;
+const resolvedImage = image ?? fallbackImage;
+const hasCmsFavicon = Boolean(siteSettings.favicon?.url);
+
+const pageCtx = createPublicPageContext({
+  Astro,
+  kind,
+  pageType,
+  title,
+  pageTitle: pageTitle ?? title,
+  description,
+  canonical: canonicalUrl,
+  image: resolvedImage,
+  content,
+  seo,
+  articleMeta,
+  breadcrumbs,
+  siteName,
+  siteUrl,
+});
 ---
 
 <!doctype html>
@@ -24,33 +88,15 @@ const twitterImage = new URL("/twitter-image.png", siteUrl);
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link href="/favicon.ico" rel="icon">
+    {!hasCmsFavicon && <link href="/favicon.ico" rel="icon" />}
     <link
       crossorigin
       href="https://github-contributions-api.jogruber.de"
       rel="preconnect"
     >
     <title>{title}</title>
-    <meta content={description} name="description">
-    <link href={canonicalUrl} rel="canonical">
-    <meta content="Chad Fernandez" property="og:site_name">
-    <meta content={canonicalUrl} property="og:url">
     <meta content="en_US" property="og:locale">
-    <meta content="website" property="og:type">
-    <meta content={title} property="og:title">
-    <meta content={description} property="og:description">
-    <meta content={ogImage} property="og:image">
-    <meta content="1200" property="og:image:width">
-    <meta content="630" property="og:image:height">
-    <meta content="image/png" property="og:image:type">
-    <meta content="Chad Fernandez" property="og:image:alt">
-    <meta content="summary_large_image" name="twitter:card">
-    <meta content={title} name="twitter:title">
-    <meta content={description} name="twitter:description">
-    <meta content={twitterImage} name="twitter:image">
-    <meta content="1200" name="twitter:image:width">
-    <meta content="630" name="twitter:image:height">
-    <meta content="Chad Fernandez" name="twitter:image:alt">
+    <EmDashHead page={pageCtx} />
     <Font cssVariable="--font-inter" preload />
     <script is:inline>
       (() => {
@@ -71,7 +117,9 @@ const twitterImage = new URL("/twitter-image.png", siteUrl);
   <body
     class="transition-colors duration-200 has-[#site-menu:popover-open]:overflow-hidden"
   >
+    <EmDashBodyStart page={pageCtx} />
     <Header />
     <main><slot /></main>
+    <EmDashBodyEnd page={pageCtx} />
   </body>
 </html>
