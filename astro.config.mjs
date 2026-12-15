@@ -19,7 +19,7 @@ export default defineConfig({
     provider: cacheCloudflare(),
   },
   routeRules: {
-    "/": { maxAge: 86_400, swr: 604_800, tags: ["all"] },
+    "/": { maxAge: 86_400, swr: 604_800, tags: ["pages", "posts"] },
   },
   integrations: [
     react(),

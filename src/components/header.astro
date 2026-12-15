@@ -3,18 +3,28 @@ import { getMenuWithCacheHint, type MenuItem } from "emdash";
 
 const TRAILING_SLASH_RE = /\/+$/;
 const normalizePath = (path: string) =>
-  path.length > 1 ? path.replace(TRAILING_SLASH_RE, "") : path;
+  path.replace(TRAILING_SLASH_RE, "") || "/";
 
 const fallbackItems: MenuItem[] = [
   { id: "home", label: "Home", url: "/", children: [] },
 ];
 
-const { data: menu, cacheHint } = await getMenuWithCacheHint("primary");
-if (Astro.cache?.enabled) {
-  Astro.cache.set(cacheHint);
+let menuItems = fallbackItems;
+try {
+  const { data: menu, cacheHint } = await getMenuWithCacheHint("primary");
+  if (Astro.cache?.enabled) {
+    Astro.cache.set(cacheHint);
+  }
+  if (menu?.items.length) {
+    menuItems = menu.items;
+  }
+} catch (error) {
+  console.error("Failed to load primary menu:", error);
+  if (Astro.cache?.enabled) {
+    Astro.cache.set(false);
+  }
 }
 
-const menuItems = menu?.items.length ? menu.items : fallbackItems;
 const currentPath = normalizePath(Astro.url.pathname);
 
 const themeToggleClass =
