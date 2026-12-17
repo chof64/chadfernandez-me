@@ -1,0 +1,75 @@
+---
+import Layout from "~/layouts/layout.astro";
+import { listPublishedPosts, postDisplayDate } from "~/lib/posts";
+import { getSafeSiteSettings } from "~/lib/site-settings";
+
+const [siteSettings, { failed, posts }] = await Promise.all([
+  getSafeSiteSettings(Astro.locals, Astro.cache, Astro.response.headers),
+  listPublishedPosts(Astro.cache),
+]);
+
+if (
+  !(
+    Astro.locals.user ||
+    siteSettings.staging ||
+    Astro.response.headers.has("Cache-Control")
+  )
+) {
+  Astro.response.headers.set(
+    "Cache-Control",
+    failed ? "no-store" : "public, max-age=300, stale-while-revalidate=86400"
+  );
+}
+
+const siteName = siteSettings.title || "Chad Fernandez";
+const linkablePosts = posts.filter((post) => post.data.slug);
+const isEmpty = !failed && linkablePosts.length === 0;
+---
+
+<Layout
+  breadcrumbs={[{ name: "Blog", url: "/blog" }]}
+  description={`Articles and notes by ${siteName}.`}
+  siteSettings={siteSettings}
+  title={`Blog | ${siteName}`}
+>
+  <div class="mx-auto my-16 max-w-2xl px-8">
+    <h1 class="font-semibold text-2xl tracking-tight">Blog</h1>
+    <p class="mt-2 text-muted-foreground/80 text-sm">
+      Articles and notes on software, projects, and things I find interesting.
+    </p>
+
+    {failed && (
+      <p class="mt-10 text-muted-foreground text-sm">
+        Couldn't load posts right now. Please try again later.
+      </p>
+    )}
+    {isEmpty && (
+      <p class="mt-10 text-muted-foreground text-sm">
+        No posts yet. Check back soon.
+      </p>
+    )}
+    {!(failed || isEmpty) && (
+      <ul class="mt-10 divide-y divide-border">
+        {linkablePosts.map((post) => (
+          <li class="py-6 first:pt-0 last:pb-0">
+            <a class="group block" href={`/blog/${post.data.slug}`}>
+              {postDisplayDate(post.data) && (
+                <p class="text-muted-foreground text-sm">
+                  {postDisplayDate(post.data)}
+                </p>
+              )}
+              <h2 class="mt-1 font-semibold text-lg group-hover:underline">
+                {post.data.title}
+              </h2>
+              {post.data.excerpt && (
+                <p class="mt-1 line-clamp-2 text-muted-foreground/80 text-sm">
+                  {post.data.excerpt}
+                </p>
+              )}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</Layout>

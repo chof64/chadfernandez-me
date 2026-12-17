@@ -12,8 +12,16 @@ import {
 import "~/styles/local.css";
 
 interface Props {
+  articleMeta?: {
+    author?: string | null;
+    modifiedTime?: string | null;
+    publishedTime?: string | null;
+  };
   breadcrumbs?: BreadcrumbItem[];
+  content?: { collection: string; id: string; slug?: string | null };
   description?: string;
+  image?: string;
+  kind?: "content" | "custom";
   siteSettings?: SafeSiteSettings;
   title?: string;
 }
@@ -37,8 +45,12 @@ const siteUrl = resolveEmDashSiteUrl(
 );
 
 const {
+  articleMeta,
   breadcrumbs,
+  content,
   description = DEFAULT_DESCRIPTION,
+  image,
+  kind = "custom",
   title = siteName,
 } = Astro.props;
 
@@ -50,15 +62,17 @@ const hasCmsFavicon = Boolean(siteSettings.favicon?.url);
 
 const pageCtx = createPublicPageContext({
   Astro,
-  kind: "custom",
+  kind,
   title,
   pageTitle: title,
   description,
   canonical: canonicalUrl,
-  image: fallbackImage,
+  image: image ?? fallbackImage,
   breadcrumbs,
   siteName,
   siteUrl,
+  ...(content ? { content } : {}),
+  ...(articleMeta ? { articleMeta } : {}),
 });
 ---
 
