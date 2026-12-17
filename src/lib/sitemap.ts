@@ -5,7 +5,7 @@ export const STATIC_SITEMAP_PATH = "/sitemap-static.xml";
  * Add new static or custom paths here so they appear alongside EmDash's
  * collection sitemaps in /sitemap.xml.
  */
-export const CUSTOM_SITEMAP_ROUTES: readonly string[] = ["/"];
+export const CUSTOM_SITEMAP_ROUTES: readonly string[] = ["/", "/blog"];
 
 const TRAILING_SLASH_RE = /\/$/;
 const AMP_RE = /&/g;

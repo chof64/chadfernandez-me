@@ -24,6 +24,16 @@ export default defineConfig({
       swr: 604_800,
       tags: ["posts", "pages", "emdash:settings", "all"],
     },
+    "/blog": {
+      maxAge: 3600,
+      swr: 604_800,
+      tags: ["posts", "emdash:settings", "all"],
+    },
+    "/blog/[slug]": {
+      maxAge: 3600,
+      swr: 604_800,
+      tags: ["posts", "emdash:settings", "all"],
+    },
     "/robots.txt": {
       maxAge: 86_400,
       swr: 604_800,
