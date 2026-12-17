@@ -14,7 +14,12 @@ let menuItems = fallbackItems;
 try {
   const { data: menu, cacheHint } = await getMenuWithCacheHint("primary");
   if (Astro.cache?.enabled) {
-    Astro.cache.set(cacheHint);
+    // This set() runs after the page frontmatter, so it would re-enable
+    // caching on pages that already opted out (failures, draft previews).
+    const noStore = Astro.response.headers
+      .get("Cache-Control")
+      ?.includes("no-store");
+    Astro.cache.set(noStore ? false : cacheHint);
   }
   if (menu?.items.length) {
     menuItems = menu.items;

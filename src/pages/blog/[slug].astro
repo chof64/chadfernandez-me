@@ -52,7 +52,7 @@ const title = data ? `${data.title} | ${siteName}` : `Blog | ${siteName}`;
   content={data ? { collection: "posts", id: data.id, slug: data.slug } : undefined}
   description={data?.excerpt}
   image={data?.featured_image?.src}
-  kind="content"
+  kind={data ? "content" : "custom"}
   siteSettings={siteSettings}
   title={title}
 >
