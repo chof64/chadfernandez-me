@@ -7,23 +7,21 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, fontProviders } from "astro/config";
 import emdash from "emdash/astro";
 
-// CJS deps (sanitize-html → postcss, sax, sigstore) `require()` Node builtins,
-// which Rolldown leaves as runtime `require()` calls that throw in Workers.
+// CJS deps (sanitize-html → postcss, sax) `require()` Node builtins, which
+// Rolldown leaves as runtime `require()` calls that throw in Workers.
 // Resolve those bare ids to bundled ESM shims instead. `node:`-prefixed
 // imports are untouched, and the client bundle has no bare builtin imports.
+// Dev is excluded: it runs on real Node, where bare builtin requires work
+// natively, and dev's module runner cannot serve these shims to CJS callers.
 const builtinShim = (name) =>
   fileURLToPath(new URL(`./src/shims/node-${name}.ts`, import.meta.url));
-const builtinShimAliases = [
-  "crypto",
-  "fs",
-  "path",
-  "stream",
-  "url",
-  "util",
-].map((name) => ({
-  find: new RegExp(`^${name}$`),
-  replacement: builtinShim(name),
-}));
+const builtinShimAliases =
+  process.env.NODE_ENV === "development"
+    ? []
+    : ["fs", "path", "stream", "url"].map((name) => ({
+        find: new RegExp(`^${name}$`),
+        replacement: builtinShim(name),
+      }));
 
 export default defineConfig({
   site: "https://chadfernandez.me",

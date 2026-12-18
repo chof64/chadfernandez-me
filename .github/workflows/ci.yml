@@ -43,3 +43,16 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      - name: Assert no runtime require() in worker bundle
+        run: |
+          # Rolldown leaves CJS require() of Node builtins as runtime calls that
+          # throw in Workers (no global require). The shims in astro.config.mjs must
+          # resolve them all; the only exception is EmDash's prebuilt registry chunk,
+          # which uses createRequire() instead of the global.
+          leaks=$(grep -rln '__require("' dist/server --include='*.mjs' | grep -v '/registry[^/]*\.mjs$' || true)
+          if [ -n "$leaks" ]; then
+            echo "Runtime require() calls leaked into the worker bundle:"
+            echo "$leaks"
+            exit 1
+          fi
