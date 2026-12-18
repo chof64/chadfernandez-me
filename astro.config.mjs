@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import cloudflare from "@astrojs/cloudflare";
 import { cacheCloudflare } from "@astrojs/cloudflare/cache";
 import react from "@astrojs/react";
@@ -5,6 +6,22 @@ import { d1, r2 } from "@emdash-cms/cloudflare";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, fontProviders } from "astro/config";
 import emdash from "emdash/astro";
+
+// CJS deps (sanitize-html → postcss, sax) `require()` Node builtins, which
+// Rolldown leaves as runtime `require()` calls that throw in Workers.
+// Resolve those bare ids to bundled ESM shims instead. `node:`-prefixed
+// imports are untouched, and the client bundle has no bare builtin imports.
+// Dev is excluded: it runs on real Node, where bare builtin requires work
+// natively, and dev's module runner cannot serve these shims to CJS callers.
+const builtinShim = (name) =>
+  fileURLToPath(new URL(`./src/shims/node-${name}.ts`, import.meta.url));
+const builtinShimAliases =
+  process.env.NODE_ENV === "development"
+    ? []
+    : ["fs", "path", "stream", "url"].map((name) => ({
+        find: new RegExp(`^${name}$`),
+        replacement: builtinShim(name),
+      }));
 
 export default defineConfig({
   site: "https://chadfernandez.me",
@@ -70,6 +87,9 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    resolve: {
+      alias: builtinShimAliases,
+    },
   },
   build: {
     inlineStylesheets: "always",
