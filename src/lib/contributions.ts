@@ -161,3 +161,19 @@ export const getMonthLabels = (weeks: (Contribution | null)[][]) => {
     ({ start, end }) => end - start >= MIN_MONTH_LABEL_COLUMNS
   );
 };
+
+/** Largest scroll offset at or before maxScroll that lands on a cell edge. */
+export const alignScrollToCell = (
+  maxScroll: number,
+  contentOffset: number,
+  pitch: number
+) => {
+  if (!(pitch > 0)) {
+    return Math.max(0, maxScroll);
+  }
+
+  return Math.max(
+    0,
+    contentOffset + Math.floor((maxScroll - contentOffset) / pitch) * pitch
+  );
+};

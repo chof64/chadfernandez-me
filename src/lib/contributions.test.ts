@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  alignScrollToCell,
   type Contribution,
   contributionDayLabel,
   dateFromIso,
@@ -110,6 +111,14 @@ test("rejects an invalid contribution level or calendar date", () => {
     isContribution({ count: 1, date: "2026-02-31", level: 1 }),
     false
   );
+});
+
+test("aligns initial scroll to a week boundary", () => {
+  assert.equal(alignScrollToCell(272, 4, 13), 264);
+  assert.equal(alignScrollToCell(264, 4, 13), 264);
+  assert.equal(alignScrollToCell(0, 4, 13), 0);
+  assert.equal(alignScrollToCell(2, 4, 13), 0);
+  assert.equal(alignScrollToCell(272, 4, 0), 272);
 });
 
 test("formats a contribution day label", () => {
