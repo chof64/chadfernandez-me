@@ -37,35 +37,35 @@ if (
 ---
 
 <Layout breadcrumbs={[]} siteSettings={siteSettings}>
-  <div class="mx-auto my-16 max-w-2xl px-8">
-    <section class="mt-24 text-center">
+  <div class="mx-auto my-24 max-w-2xl px-6 sm:px-8">
+    <section class="mt-16 text-center">
       <div class="animate-fade-up opacity-0">
         <img
           alt="Portrait"
-          class="mx-auto h-24 w-24 rounded-lg object-cover"
+          class="mx-auto size-28 rounded-full object-cover ring-1 ring-border"
           decoding="async"
           fetchpriority="high"
-          height={96}
+          height={112}
           loading="eager"
           src={heroPortrait.src}
-          width={96}
+          width={112}
         >
       </div>
 
       <h1
-        class="mt-6 animate-fade-up font-semibold text-2xl tracking-tight opacity-0 [animation-delay:60ms]"
+        class="mt-8 animate-fade-up text-balance font-semibold text-4xl tracking-tight opacity-0 [animation-delay:60ms] sm:text-5xl"
       >
         Chad Fernandez
       </h1>
 
       <p
-        class="mt-1 animate-fade-up font-medium text-muted-foreground text-sm opacity-0 [animation-delay:90ms]"
+        class="mt-2 animate-fade-up font-medium text-base text-muted-foreground opacity-0 [animation-delay:90ms]"
       >
         Software Engineer
       </p>
 
       <p
-        class="mx-auto mt-4 animate-fade-up text-muted-foreground/80 leading-relaxed opacity-0 [animation-delay:120ms]"
+        class="mx-auto mt-5 max-w-xl animate-fade-up text-muted-foreground/80 leading-relaxed opacity-0 [animation-delay:120ms] sm:text-lg"
       >
         Self-taught full-stack developer with a BS in Information Technology. I
         love exploring how technology works and building apps that help people.
@@ -74,17 +74,17 @@ if (
       </p>
     </section>
 
-    <div class="mt-16">
+    <div class="mt-20 space-y-16">
       <HomeGitHub contributions={contributions} />
 
       <HomeSkills />
 
-      <section class="mt-10">
-        <h2 class="font-semibold text-base">Contact</h2>
-        <p class="mt-2 text-muted-foreground/80 text-sm">
+      <section>
+        <h2 class="font-semibold text-lg tracking-tight">Contact</h2>
+        <p class="mt-2 text-muted-foreground/80 text-sm leading-relaxed">
           I'm open to projects and collaborations. Let's connect.
         </p>
-        <div class="mt-4 flex items-center gap-4">
+        <div class="mt-5 flex flex-wrap items-center gap-3">
           <ContactLink
             href="mailto:contact@chadfernandez.me"
             icon="email"

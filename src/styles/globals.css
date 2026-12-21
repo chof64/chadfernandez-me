@@ -23,7 +23,7 @@
   --muted-foreground: oklch(0.556 0 0);
   --border: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
-  --radius: 0.625rem;
+  --radius: 1.25rem;
   --github-0: #ebedf0;
   --github-1: #9be9a8;
   --github-2: #40c463;

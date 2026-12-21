@@ -34,17 +34,21 @@ try {
 const currentPath = normalizePath(Astro.url.pathname);
 
 const themeToggleClass =
-  "rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
+  "grid size-9 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition hover:bg-muted hover:text-foreground active:scale-[0.97]";
 const menuButtonClass =
-  "group inline-flex h-9 shrink-0 select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-4xl border border-transparent px-3 font-medium text-sm transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-expanded:bg-muted aria-expanded:text-foreground";
-const menuLinkClass =
-  "pt-2 pb-3 font-medium text-muted-foreground/90 text-xl hover:text-foreground aria-[current=page]:text-foreground";
+  "group inline-flex h-9 shrink-0 select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-4xl border border-transparent px-3 font-medium text-sm transition hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-expanded:bg-muted aria-expanded:text-foreground active:scale-[0.97]";
+const menuLinkClass = "pt-2 pb-3 font-semibold text-foreground text-xl";
 ---
 
-<header class="relative z-50 mx-auto max-w-2xl px-8 py-4">
-  <div class="flex items-center justify-between">
+<header
+  class="sticky top-0 z-50 bg-background/70 backdrop-blur-xl transition-shadow duration-200"
+  data-site-header
+>
+  <div
+    class="mx-auto flex max-w-2xl items-center justify-between px-6 py-3 sm:px-8"
+  >
     <div class="flex items-center gap-4">
-      <a class="font-medium text-base tracking-tight" href="/">
+      <a class="truncate font-medium text-base tracking-tight" href="/">
         Chad Fernandez
       </a>
       <button
@@ -110,7 +114,7 @@ const menuLinkClass =
   </div>
 
   <div
-    class="fixed inset-x-0 top-[4.25rem] bottom-auto m-0 h-[calc(100dvh-4.25rem)] max-h-none w-full max-w-none overflow-y-auto border-0 bg-background/90 p-0 text-foreground shadow-none backdrop-blur"
+    class="fixed inset-x-0 top-[3.75rem] bottom-auto m-0 h-[calc(100dvh-3.75rem)] max-h-none w-full max-w-none overflow-y-auto border-0 bg-background/90 p-0 text-foreground shadow-none backdrop-blur"
     id="site-menu"
     popover
   >
@@ -169,4 +173,11 @@ const menuLinkClass =
       link.addEventListener("click", () => menu.hidePopover());
     }
   }
+
+  const siteHeader = document.querySelector("[data-site-header]");
+  const updateHeaderEdge = () => {
+    siteHeader?.classList.toggle("is-scrolled", window.scrollY > 8);
+  };
+  updateHeaderEdge();
+  addEventListener("scroll", updateHeaderEdge, { passive: true });
 </script>
