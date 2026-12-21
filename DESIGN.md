@@ -8,7 +8,8 @@ circular accents — no cards, no decorative fills.
 - **Flat over contained.** Sections are separated by whitespace alone. Borders,
   fills, and card padding are avoided on content groupings.
 - **Round and spacious.** Circular portrait and toggles, pill links and tags,
-  large radii on media, 8pt-grid spacing with generous section rhythm.
+  large radii on media, generous section rhythm, 8pt grid for layout with
+  4pt steps for fine detail (pill padding, small gaps).
 - **Quiet interaction.** Hover fills and underlines only; no lifts, scales, or
   scroll-triggered animation beyond the home hero.
 - **System-first type.** `-apple-system` leads the font stack with Inter as the
@@ -50,7 +51,8 @@ circular accents — no cards, no decorative fills.
   `rounded-full`, hairline ring), display name, role line, short bio. The only
   place using the `fade-up` entrance (staggered, honors reduced-motion).
 - **Pills:** skill tags, contact links, post terms, and the "← All posts" back
-  link are all `rounded-full` hairline-bordered, transparent until hover.
+  link are all `rounded-full` hairline-bordered and transparent. Everything
+  except post terms fills on hover.
 - **Blog list:** flat rows — date, `text-xl` title with `group-hover:underline`,
   two-line excerpt. No dividers, no fills.
 - **Post page:** pill back-link, display title, date/author line, term pills,
