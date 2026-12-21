@@ -48,7 +48,8 @@ const gridAriaLabel = `GitHub contribution activity: ${formattedTotal} ${unit} i
         style={`--contribution-weeks:${weeks.length}`}
         tabindex="0"
       >
-        <div class="w-max sm:w-full" data-github-canvas>
+        {/* Trailing pad absorbs alignment slack so the last week rests visible. */}
+        <div class="w-max p-1 pe-[14px] sm:w-full sm:pe-1" data-github-canvas>
           <div
             aria-hidden="true"
             class="grid h-3 grid-cols-[repeat(var(--contribution-weeks,53),10px)] gap-[3px] text-[10px] text-muted-foreground leading-none sm:grid-cols-[repeat(var(--contribution-weeks,53),minmax(0,1fr))] sm:gap-0.5"
@@ -94,13 +95,16 @@ const gridAriaLabel = `GitHub contribution activity: ${formattedTotal} ${unit} i
 </section>
 
 <script>
-  import { contributionDayLabel } from "~/lib/contributions";
+  import { alignScrollToCell, contributionDayLabel } from "~/lib/contributions";
 
   const card = document.querySelector<HTMLElement>("[data-github-card]");
   const totalElement = card?.querySelector<HTMLElement>("[data-github-total]");
   const gridElement = card?.querySelector<HTMLElement>("[data-github-grid]");
   const scrollElement = card?.querySelector<HTMLElement>(
     "[data-github-scroll]"
+  );
+  const canvasElement = card?.querySelector<HTMLElement>(
+    "[data-github-canvas]"
   );
 
   if (totalElement && gridElement && scrollElement) {
@@ -122,6 +126,21 @@ const gridAriaLabel = `GitHub contribution activity: ${formattedTotal} ${unit} i
       totalElement.textContent = defaultLabel;
     };
 
-    scrollElement.scrollLeft = scrollElement.scrollWidth;
+    const maxScroll = scrollElement.scrollWidth - scrollElement.clientWidth;
+    const firstCell = gridElement.children[0];
+    const secondWeekCell = gridElement.children[7];
+
+    if (maxScroll > 0 && canvasElement && firstCell && secondWeekCell) {
+      const canvasLeft = canvasElement.getBoundingClientRect().left;
+      const cellLeft = firstCell.getBoundingClientRect().left;
+      const pitch = secondWeekCell.getBoundingClientRect().left - cellLeft;
+      scrollElement.scrollLeft = alignScrollToCell(
+        maxScroll,
+        cellLeft - canvasLeft,
+        pitch
+      );
+    } else {
+      scrollElement.scrollLeft = maxScroll;
+    }
   }
 </script>
