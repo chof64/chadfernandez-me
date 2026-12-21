@@ -10,8 +10,10 @@ circular accents — no cards, no decorative fills.
 - **Round and spacious.** Circular portrait and toggles, pill links and tags,
   large radii on media, generous section rhythm, 8pt grid for layout with
   4pt steps for fine detail (pill padding, small gaps).
-- **Quiet interaction.** Hover fills and underlines only; no lifts, scales, or
-  scroll-triggered animation beyond the home hero.
+- **Quiet interaction.** Hover fills and underlines, press-down scale on
+  buttons and pills, a menu overlay that materializes (fade + blur), and a
+  header shadow that appears on scroll; no lifts or scroll-linked entrance
+  and parallax motion.
 - **System-first type.** `-apple-system` leads the font stack with Inter as the
   webfont fallback, tight tracking on headings only.
 
@@ -41,9 +43,12 @@ circular accents — no cards, no decorative fills.
 - Home hero sits `mt-16` below the header; home sections use `mt-20 space-y-16`.
 - Blog list rows use `space-y-10`; post article starts `mt-10` with `mt-10`
   blocks (image, prose) inside.
-- Header is sticky and frosted: `bg-background/70 backdrop-blur-xl` with a
-  `border-border/60` hairline. The fullscreen popover menu is offset to the
-  header's exact height (`top-[3.8125rem]`).
+- Header is sticky and frosted with no permanent divider; a soft separation
+  shadow fades in once content scrolls underneath (`is-scrolled`, toggled by
+  a passive scroll listener). The fullscreen popover menu is offset to the
+  header's exact height (`top-[3.75rem]`).
+- `prefers-reduced-transparency` and `prefers-contrast: more` render the
+  header and menu solid (high contrast adds a defined bottom border).
 
 ## Patterns
 
@@ -60,7 +65,8 @@ circular accents — no cards, no decorative fills.
   dark mode).
 - **Activity graph:** borderless section; contribution cells use `rounded-[4px]`.
 - **Header controls:** circular bordered theme toggle; existing pill "Menu"
-  button opening the fullscreen overlay.
+  button opening the fullscreen overlay. Overlay links are semibold
+  foreground for legibility over the blur.
 
 ## Deliberately Avoided
 
