@@ -27,7 +27,7 @@ const gridAriaLabel = `GitHub contribution activity: ${formattedTotal} ${unit} i
 
 <section data-github-card>
   <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-    <h2 class="font-semibold text-base">Recent Activity</h2>
+    <h2 class="font-semibold text-lg tracking-tight">Recent Activity</h2>
     <p
       aria-live="polite"
       class="text-muted-foreground text-xs tabular-nums"
@@ -64,7 +64,7 @@ const gridAriaLabel = `GitHub contribution activity: ${formattedTotal} ${unit} i
           </div>
           <div
             aria-label={gridAriaLabel}
-            class="mt-2 grid min-h-[88px] grid-flow-col grid-cols-[repeat(var(--contribution-weeks,53),10px)] grid-rows-[repeat(7,auto)] gap-[3px] *:aspect-square *:rounded-[2px] *:bg-(--github-0) *:hover:outline-1 *:hover:outline-foreground *:hover:outline-offset-1 *:data-[level=1]:bg-(--github-1) *:data-[level=2]:bg-(--github-2) *:data-[level=3]:bg-(--github-3) *:data-[level=4]:bg-(--github-4) sm:min-h-[78px] sm:grid-cols-[repeat(var(--contribution-weeks,53),minmax(0,1fr))] sm:gap-0.5"
+            class="mt-2 grid min-h-[88px] grid-flow-col grid-cols-[repeat(var(--contribution-weeks,53),10px)] grid-rows-[repeat(7,auto)] gap-[3px] *:aspect-square *:rounded-[4px] *:bg-(--github-0) *:hover:outline-1 *:hover:outline-foreground *:hover:outline-offset-1 *:data-[level=1]:bg-(--github-1) *:data-[level=2]:bg-(--github-2) *:data-[level=3]:bg-(--github-3) *:data-[level=4]:bg-(--github-4) sm:min-h-[78px] sm:grid-cols-[repeat(var(--contribution-weeks,53),minmax(0,1fr))] sm:gap-0.5"
             data-github-grid
             role="img"
           >
