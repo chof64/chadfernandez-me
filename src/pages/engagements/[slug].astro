@@ -121,13 +121,17 @@ const title = data
           </div>
 
           {linkedProjects.length > 0 && (
-            <section class="mt-10">
-              <h2 class="font-semibold text-lg tracking-tight">Projects</h2>
-              <ul class="mt-4 space-y-2">
+            <section class="mt-12">
+              <h2 class="font-medium text-muted-foreground text-sm">
+                {linkedProjects.length === 1
+                  ? "Related project"
+                  : "Related projects"}
+              </h2>
+              <ul class="mt-3 space-y-1.5">
                 {linkedProjects.map((project) => (
                   <li>
                     <a
-                      class="text-muted-foreground text-sm transition-colors hover:text-foreground hover:underline hover:underline-offset-4"
+                      class="text-sm hover:underline hover:underline-offset-4"
                       href={`/projects/${project.data.slug}`}
                     >
                       {project.data.title}
