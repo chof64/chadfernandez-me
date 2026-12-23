@@ -31,55 +31,6 @@
   background-color: var(--foreground);
 }
 
-/* Sticky header separation appears only once content scrolls underneath. */
-[data-site-header].is-scrolled {
-  box-shadow:
-    0 1px 0 0 var(--border),
-    0 12px 32px -16px rgb(0 0 0 / 0.2);
-}
-
-/* The menu overlay materializes instead of popping in. Browsers without
-   @starting-style support simply show it at once. */
-#site-menu {
-  opacity: 0;
-  transition:
-    opacity 200ms ease-out,
-    backdrop-filter 200ms ease-out,
-    overlay 200ms allow-discrete,
-    display 200ms allow-discrete;
-}
-
-#site-menu:popover-open {
-  opacity: 1;
-}
-
-@starting-style {
-  #site-menu:popover-open {
-    opacity: 0;
-    backdrop-filter: blur(0px);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  [data-site-header],
-  #site-menu {
-    background-color: var(--background);
-    backdrop-filter: none;
-  }
-}
-
-@media (prefers-contrast: more) {
-  [data-site-header],
-  #site-menu {
-    background-color: var(--background);
-    backdrop-filter: none;
-  }
-
-  [data-site-header] {
-    border-bottom: 1px solid var(--foreground);
-  }
-}
-
 /* Article body rendered from EmDash Portable Text. Uses theme tokens so it
    follows light/dark mode without extra variants. */
 .emdash-prose {
