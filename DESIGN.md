@@ -44,7 +44,8 @@ whitespace — no cards, no decorative fills, no pills on the homepage.
   blocks (image, prose) inside.
 - Header is static and minimal: inline nav links on the left, a borderless
   theme toggle on the right, no site title, no divider. The current page is
-  underlined.
+  underlined. A Home link is always present — prepended when the CMS menu
+  lacks one.
 
 ## Patterns
 

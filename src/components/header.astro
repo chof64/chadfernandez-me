@@ -5,8 +5,14 @@ const TRAILING_SLASH_RE = /\/+$/;
 const normalizePath = (path: string) =>
   path.replace(TRAILING_SLASH_RE, "") || "/";
 
+const homeItem: MenuItem = {
+  id: "home",
+  label: "Home",
+  url: "/",
+  children: [],
+};
 const fallbackItems: MenuItem[] = [
-  { id: "home", label: "Home", url: "/", children: [] },
+  homeItem,
   { id: "blog", label: "Blog", url: "/blog", children: [] },
 ];
 
@@ -29,6 +35,13 @@ try {
   if (Astro.cache?.enabled) {
     Astro.cache.set(false);
   }
+}
+
+const hasHome = menuItems.some(
+  (item) => item.url.startsWith("/") && normalizePath(item.url) === "/"
+);
+if (!hasHome) {
+  menuItems = [homeItem, ...menuItems];
 }
 
 const currentPath = normalizePath(Astro.url.pathname);
