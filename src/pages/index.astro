@@ -1,6 +1,4 @@
 ---
-import heroPortrait from "~/assets/hero-portrait.webp";
-import ContactLink from "~/components/contact-link.astro";
 import HomeGitHub from "~/components/home-github.astro";
 import HomeSkills from "~/components/home-skills.astro";
 import Layout from "~/layouts/layout.astro";
@@ -34,76 +32,64 @@ if (
     );
   }
 }
+
+const contactLinkClass =
+  "text-sm text-muted-foreground transition-colors hover:text-foreground hover:underline hover:underline-offset-4";
 ---
 
 <Layout breadcrumbs={[]} siteSettings={siteSettings}>
   <div class="mx-auto my-24 max-w-2xl px-6 sm:px-8">
-    <section class="mt-16 text-center">
-      <div class="animate-fade-up opacity-0">
-        <img
-          alt="Portrait"
-          class="mx-auto size-28 rounded-full object-cover ring-1 ring-border"
-          decoding="async"
-          fetchpriority="high"
-          height={112}
-          loading="eager"
-          src={heroPortrait.src}
-          width={112}
-        >
-      </div>
-
+    <section class="mt-16">
       <h1
-        class="mt-8 animate-fade-up text-balance font-semibold text-4xl tracking-tight opacity-0 [animation-delay:60ms] sm:text-5xl"
+        class="animate-fade-up text-balance font-semibold text-4xl tracking-tight opacity-0 sm:text-5xl"
       >
         Chad Fernandez
       </h1>
 
       <p
-        class="mt-2 animate-fade-up font-medium text-base text-muted-foreground opacity-0 [animation-delay:90ms]"
+        class="mt-2 animate-fade-up font-medium text-base text-muted-foreground opacity-0 [animation-delay:60ms]"
       >
         Software Engineer
       </p>
 
       <p
-        class="mx-auto mt-5 max-w-xl animate-fade-up text-muted-foreground/80 leading-relaxed opacity-0 [animation-delay:120ms] sm:text-lg"
+        class="mt-5 max-w-xl animate-fade-up text-muted-foreground/80 leading-relaxed opacity-0 [animation-delay:90ms] sm:text-lg"
       >
         Self-taught full-stack developer with a BS in Information Technology. I
         love exploring how technology works and building apps that help people.
         When I'm not coding, you'll find me competing in hackathons, working on
         startup, or joining webinars.
       </p>
+
+      <div
+        class="mt-6 flex animate-fade-up flex-wrap items-center gap-x-5 gap-y-2 opacity-0 [animation-delay:120ms]"
+      >
+        <a class={contactLinkClass} href="mailto:contact@chadfernandez.me">
+          email me
+        </a>
+        <a
+          class={contactLinkClass}
+          href="https://github.com/chof64"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          GitHub
+        </a>
+        <a
+          class={contactLinkClass}
+          href="https://www.linkedin.com/in/chof64"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          LinkedIn
+        </a>
+      </div>
     </section>
 
     <div class="mt-20 space-y-16">
       <HomeGitHub contributions={contributions} />
 
       <HomeSkills />
-
-      <section>
-        <h2 class="font-semibold text-lg tracking-tight">Contact</h2>
-        <p class="mt-2 text-muted-foreground/80 text-sm leading-relaxed">
-          I'm open to projects and collaborations. Let's connect.
-        </p>
-        <div class="mt-5 flex flex-wrap items-center gap-3">
-          <ContactLink
-            href="mailto:contact@chadfernandez.me"
-            icon="email"
-            label="email me"
-          />
-          <ContactLink
-            external
-            href="https://github.com/chof64"
-            icon="github"
-            label="GitHub"
-          />
-          <ContactLink
-            external
-            href="https://www.linkedin.com/in/chof64"
-            icon="linkedin"
-            label="LinkedIn"
-          />
-        </div>
-      </section>
     </div>
   </div>
 </Layout>

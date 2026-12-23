@@ -1,27 +1,26 @@
 # Design System
 
-Minimal, flat, Apple-inspired portfolio. Round shapes, generous whitespace, and
-circular accents — no cards, no decorative fills.
+Minimal, flat, Apple-inspired portfolio. Left-aligned type, generous
+whitespace — no cards, no decorative fills, no pills on the homepage.
 
 ## Principles
 
 - **Flat over contained.** Sections are separated by whitespace alone. Borders,
   fills, and card padding are avoided on content groupings.
-- **Round and spacious.** Circular portrait and toggles, pill links and tags,
-  large radii on media, generous section rhythm, 8pt grid for layout with
-  4pt steps for fine detail (pill padding, small gaps).
-- **Quiet interaction.** Hover fills and underlines, press-down scale on
-  buttons and pills, a menu overlay that materializes (fade + blur), and a
-  header shadow that appears on scroll; no lifts or scroll-linked entrance
-  and parallax motion.
+- **Type does the work.** Hierarchy comes from size and weight alone: display
+  name, semibold section headings, muted body and meta. Links are plain text
+  with underlines on hover or when active.
+- **Quiet interaction.** Hover underlines, press-down scale on the theme
+  toggle, and a single hero entrance; no lifts, no scroll-linked motion, no
+  overlays.
 - **System-first type.** `-apple-system` leads the font stack with Inter as the
   webfont fallback, tight tracking on headings only.
 
 ## Tokens (`src/styles/globals.css`, `src/styles/local.css`)
 
 - `--radius: 1.25rem`; `sm`/`md`/`lg` derive from it. Tailwind's fixed
-  `rounded-3xl` (1.5rem) is used for large media; `rounded-full` for pills,
-  portrait, and the theme toggle.
+  `rounded-3xl` (1.5rem) is used for large media; `rounded-full` for the
+  theme toggle hit area and the remaining post-page pills.
 - Colors are oklch pairs for light/dark: `background`, `foreground`, `muted`,
   `muted-foreground`, `border`, `ring`. GitHub contribution greens live in
   `--github-0`…`--github-4` with dark variants.
@@ -43,30 +42,29 @@ circular accents — no cards, no decorative fills.
 - Home hero sits `mt-16` below the header; home sections use `mt-20 space-y-16`.
 - Blog list rows use `space-y-10`; post article starts `mt-10` with `mt-10`
   blocks (image, prose) inside.
-- Header is sticky and frosted with no permanent divider; a soft separation
-  shadow fades in once content scrolls underneath (`is-scrolled`, toggled by
-  a passive scroll listener). The fullscreen popover menu is offset to the
-  header's exact height (`top-[3.75rem]`).
-- `prefers-reduced-transparency` and `prefers-contrast: more` render the
-  header and menu solid (high contrast adds a defined bottom border).
+- Header is static and minimal: inline nav links on the left, a borderless
+  theme toggle on the right, no site title, no divider. The current page is
+  underlined. A Home link is always present — prepended when the CMS menu
+  lacks one.
 
 ## Patterns
 
-- **Hero** (`src/pages/index.astro`): centered circular portrait (`size-28`,
-  `rounded-full`, hairline ring), display name, role line, short bio. The only
+- **Hero** (`src/pages/index.astro`): left-aligned display name, role line,
+  short bio, and a plain text links row (email, GitHub, LinkedIn). The only
   place using the `fade-up` entrance (staggered, honors reduced-motion).
-- **Pills:** skill tags, contact links, post terms, and the "← All posts" back
-  link are all `rounded-full` hairline-bordered and transparent. Everything
-  except post terms fills on hover.
+- **Text links:** nav and contact links are `text-sm` muted text that turns
+  foreground on hover. The current nav page stays underlined; contact links
+  underline on hover.
+- **Tech stack:** a single comma-separated text line under the section
+  heading — no tags.
 - **Blog list:** flat rows — date, `text-xl` title with `group-hover:underline`,
   two-line excerpt. No dividers, no fills.
 - **Post page:** pill back-link, display title, date/author line, term pills,
   `rounded-3xl` featured image, `.emdash-prose` body (token-driven, follows
-  dark mode).
+  dark mode). The only page still using pills.
 - **Activity graph:** borderless section; contribution cells use `rounded-[4px]`.
-- **Header controls:** circular bordered theme toggle; existing pill "Menu"
-  button opening the fullscreen overlay. Overlay links are semibold
-  foreground for legibility over the blur.
+- **Header:** inline nav links plus a borderless circular theme toggle with
+  press-down scale.
 
 ## Deliberately Avoided
 
