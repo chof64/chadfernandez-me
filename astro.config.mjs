@@ -51,6 +51,26 @@ export default defineConfig({
       swr: 604_800,
       tags: ["posts", "emdash:settings", "all"],
     },
+    "/projects": {
+      maxAge: 3600,
+      swr: 604_800,
+      tags: ["projects", "emdash:settings", "all"],
+    },
+    "/projects/[slug]": {
+      maxAge: 3600,
+      swr: 604_800,
+      tags: ["projects", "emdash:settings", "all"],
+    },
+    "/engagements": {
+      maxAge: 3600,
+      swr: 604_800,
+      tags: ["engagements", "emdash:settings", "all"],
+    },
+    "/engagements/[slug]": {
+      maxAge: 3600,
+      swr: 604_800,
+      tags: ["engagements", "emdash:settings", "all"],
+    },
     "/robots.txt": {
       maxAge: 86_400,
       swr: 604_800,
@@ -59,7 +79,14 @@ export default defineConfig({
     "/sitemap.xml": {
       maxAge: 86_400,
       swr: 604_800,
-      tags: ["posts", "pages", "emdash:settings", "all"],
+      tags: [
+        "posts",
+        "pages",
+        "projects",
+        "engagements",
+        "emdash:settings",
+        "all",
+      ],
     },
     "/sitemap-static.xml": {
       maxAge: 86_400,
@@ -69,7 +96,14 @@ export default defineConfig({
     "/sitemap-[collection].xml": {
       maxAge: 86_400,
       swr: 604_800,
-      tags: ["posts", "pages", "emdash:settings", "all"],
+      tags: [
+        "posts",
+        "pages",
+        "projects",
+        "engagements",
+        "emdash:settings",
+        "all",
+      ],
     },
   },
   integrations: [
