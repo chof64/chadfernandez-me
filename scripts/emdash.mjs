@@ -61,3 +61,59 @@ export function extractJson(output) {
   const start = lines.findIndex((line) => JSON_START_RE.test(line.trim()));
   return start === -1 ? "" : lines.slice(start).join("\n");
 }
+
+/** Comparable shape of a field: type plus its boolean flags. */
+function fieldSignature(field) {
+  return [field.type, Boolean(field.required), Boolean(field.searchable)].join(
+    ","
+  );
+}
+
+/** Diff one collection's seed fields against its live fields. */
+export function diffFields(collection, liveFields) {
+  const liveBySlug = new Map(liveFields.map((field) => [field.slug, field]));
+  const adds = [];
+  const skips = [];
+  const mismatches = [];
+  for (const field of collection.fields ?? []) {
+    if (!(field.slug && field.type)) {
+      fail(
+        `seed collection "${collection.slug}" has a field without slug/type`
+      );
+    }
+    const live = liveBySlug.get(field.slug);
+    if (!live) {
+      if (field.type === "reference") {
+        skips.push(
+          `${collection.slug}.${field.slug} (create the relation in admin)`
+        );
+      } else {
+        adds.push(field);
+      }
+    } else if (fieldSignature(live) !== fieldSignature(field)) {
+      mismatches.push(
+        `${collection.slug}.${field.slug} (live: ${live.type}${live.required ? ", required" : ""}${live.searchable ? ", searchable" : ""}; seed: ${field.type}${field.required ? ", required" : ""}${field.searchable ? ", searchable" : ""})`
+      );
+    }
+  }
+  return { adds, mismatches, skips };
+}
+
+/** Live fields with no counterpart in the seed collection. */
+export function extraFields(collection, liveFields) {
+  const seedSlugs = new Set((collection.fields ?? []).map((f) => f.slug));
+  return liveFields
+    .filter((field) => !seedSlugs.has(field.slug))
+    .map((field) => `${collection.slug}.${field.slug}`);
+}
+
+/** Whether a push plan differs from the target in any direction. */
+export function drifts({ adds, creates, extras, mismatches, skips }) {
+  return (
+    creates.length > 0 ||
+    adds.length > 0 ||
+    skips.length > 0 ||
+    mismatches.length > 0 ||
+    extras.length > 0
+  );
+}

@@ -118,6 +118,41 @@ function applySeed(extras) {
   ]);
 }
 
+/** Refuse to overwrite the seed when the fresh export drops schema. */
+function assertNoLostSchema(seed) {
+  let previous;
+  try {
+    previous = JSON.parse(readFileSync(SEED_PATH, "utf8"));
+  } catch {
+    fail("could not parse .emdash/seed.json as JSON");
+  }
+  const fresh = new Map(seed.collections.map((c) => [c.slug, c]));
+  const lost = (previous.collections ?? [])
+    .map((c) => c.slug)
+    .filter((slug) => !fresh.has(slug));
+  if (lost.length > 0) {
+    fail(
+      `local database is missing collections in the committed seed (${lost.join(", ")}); export from the checkout with the full schema, or pass --force`
+    );
+  }
+  const lostFields = [];
+  for (const collection of previous.collections ?? []) {
+    const freshSlugs = new Set(
+      (fresh.get(collection.slug)?.fields ?? []).map((f) => f.slug)
+    );
+    for (const field of collection.fields ?? []) {
+      if (!freshSlugs.has(field.slug)) {
+        lostFields.push(`${collection.slug}.${field.slug}`);
+      }
+    }
+  }
+  if (lostFields.length > 0) {
+    fail(
+      `local database is missing fields in the committed seed (${lostFields.join(", ")}); export from the checkout with the full schema, or pass --force`
+    );
+  }
+}
+
 function summarizeSeed(seed) {
   const collections = seed.collections ?? [];
   const fields = collections.reduce(
@@ -155,15 +190,7 @@ function exportSeed(extras) {
     fail("export-seed output is missing the collections array");
   }
   if (existsSync(SEED_PATH) && !force) {
-    const previous = JSON.parse(readFileSync(SEED_PATH, "utf8"));
-    const previousSlugs = (previous.collections ?? []).map((c) => c.slug);
-    const freshSlugs = new Set(seed.collections.map((c) => c.slug));
-    const lost = previousSlugs.filter((slug) => !freshSlugs.has(slug));
-    if (lost.length > 0) {
-      fail(
-        `local database is missing collections in the committed seed (${lost.join(", ")}); export from the checkout with the full schema, or pass --force`
-      );
-    }
+    assertNoLostSchema(seed);
   }
   mkdirSync(dirname(SEED_PATH), { recursive: true });
   writeFileSync(SEED_PATH, `${JSON.stringify(seed, null, 2)}\n`);

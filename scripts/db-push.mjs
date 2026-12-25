@@ -15,7 +15,15 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import readline from "node:readline";
-import { extractJson, fail, runEmdash, SEED_PATH } from "./emdash.mjs";
+import {
+  diffFields,
+  drifts,
+  extractJson,
+  extraFields,
+  fail,
+  runEmdash,
+  SEED_PATH,
+} from "./emdash.mjs";
 
 const LOCALHOST_RE = /^(localhost|127\.0\.0\.1|\[?::1\]?)$/;
 
@@ -96,50 +104,29 @@ function liveJson(args, url, token) {
   }
 }
 
-/** Diff one collection's seed fields against its live fields. */
-function diffFields(collection, liveFields) {
-  const liveBySlug = new Map(liveFields.map((field) => [field.slug, field]));
-  const adds = [];
-  const skips = [];
-  const mismatches = [];
-  for (const field of collection.fields ?? []) {
-    if (!(field.slug && field.type)) {
-      fail(
-        `seed collection "${collection.slug}" has a field without slug/type`
-      );
-    }
-    const live = liveBySlug.get(field.slug);
-    if (!live) {
-      if (field.type === "reference") {
-        skips.push(
-          `${collection.slug}.${field.slug} (create the relation in admin)`
-        );
-      } else {
-        adds.push(field);
-      }
-    } else if (
-      live.type !== field.type ||
-      Boolean(live.required) !== Boolean(field.required)
-    ) {
-      mismatches.push(
-        `${collection.slug}.${field.slug} (live: ${live.type}${live.required ? ", required" : ""}; seed: ${field.type}${field.required ? ", required" : ""})`
-      );
-    }
-  }
-  return { adds, mismatches, skips };
-}
-
 async function confirmApply(question) {
+  // readline's question() never resolves on closed stdin, so resolve
+  // `false` when the interface closes without an answer instead of hanging.
+  // Piped answers (e.g. `echo y |`) still work: they resolve first.
   const rl = readline.createInterface({
     input: process.stdin,
     output: process.stdout,
   });
   try {
-    const answer = await new Promise((resolve) =>
-      rl.question(`${question} [y/N] `, resolve)
-    );
-    const normalized = answer.trim().toLowerCase();
-    return normalized === "y" || normalized === "yes";
+    return await new Promise((resolve) => {
+      let done = false;
+      const finish = (value) => {
+        if (!done) {
+          done = true;
+          resolve(value);
+        }
+      };
+      rl.question(`${question} [y/N] `, (answer) => {
+        const normalized = answer.trim().toLowerCase();
+        finish(normalized === "y" || normalized === "yes");
+      });
+      rl.on("close", () => finish(false));
+    });
   } finally {
     rl.close();
   }
@@ -155,34 +142,35 @@ function loadSeed() {
       "no .emdash/seed.json; run `pnpm db:seed:export` first, then commit it"
     );
   }
-  const seed = JSON.parse(readFileSync(SEED_PATH, "utf8"));
+  let seed;
+  try {
+    seed = JSON.parse(readFileSync(SEED_PATH, "utf8"));
+  } catch {
+    fail("could not parse .emdash/seed.json as JSON");
+  }
   if (!Array.isArray(seed.collections)) {
     fail("seed file is missing the collections array");
   }
   return seed;
 }
 
-function liveFields(url, token, slug, exists) {
-  if (!exists) {
-    return [];
-  }
+function liveFields(url, token, slug) {
   const detail = liveJson(["schema", "get", slug], url, token);
   return detail.fields ?? [];
 }
 
-/** Live fields with no counterpart in the seed collection. */
-function extraFields(collection, liveFields) {
-  const seedSlugs = new Set((collection.fields ?? []).map((f) => f.slug));
-  return liveFields
-    .filter((field) => !seedSlugs.has(field.slug))
-    .map((field) => `${collection.slug}.${field.slug}`);
+/** Order-insensitive comparison for `supports` arrays. */
+function sameSupports(live, seed) {
+  const a = [...(live ?? [])].sort().join(",");
+  const b = [...(seed ?? [])].sort().join(",");
+  return a === b;
 }
 
 function computePlan(seed, url, token) {
   const liveCollections = liveJson(["schema", "list"], url, token);
-  const liveSlugs = new Set(liveCollections.map((c) => c.slug));
+  const liveBySlug = new Map(liveCollections.map((c) => [c.slug, c]));
   const seedSlugs = new Set(seed.collections.map((c) => c.slug));
-  const creates = seed.collections.filter((c) => !liveSlugs.has(c.slug));
+  const creates = seed.collections.filter((c) => !liveBySlug.has(c.slug));
   const adds = [];
   const skips = [];
   const mismatches = [];
@@ -190,10 +178,16 @@ function computePlan(seed, url, token) {
     .filter((c) => !seedSlugs.has(c.slug))
     .map((c) => `collection "${c.slug}"`);
   for (const collection of seed.collections) {
-    if (!liveSlugs.has(collection.slug)) {
+    const live = liveBySlug.get(collection.slug);
+    if (!live) {
       continue;
     }
-    const fields = liveFields(url, token, collection.slug, true);
+    if (!sameSupports(live.supports, collection.supports)) {
+      mismatches.push(
+        `collection "${collection.slug}" (live supports: ${(live.supports ?? []).join(", ")}; seed supports: ${(collection.supports ?? []).join(", ")})`
+      );
+    }
+    const fields = liveFields(url, token, collection.slug);
     const diff = diffFields(collection, fields);
     adds.push(...diff.adds.map((field) => ({ collection, field })));
     skips.push(...diff.skips);
@@ -225,7 +219,7 @@ function printPlan(plan) {
   }
   for (const mismatch of mismatches) {
     console.log(
-      `db-push: warning: field differs and will not be touched: ${mismatch}`
+      `db-push: warning: differs and will not be touched: ${mismatch}`
     );
   }
   for (const extra of extras) {
@@ -321,16 +315,6 @@ async function main() {
     `db-push: done (${plan.creates.length} created, ${applied} added)`
   );
   reportDrift(plan);
-}
-
-function drifts({ adds, creates, extras, mismatches, skips }) {
-  return (
-    creates.length > 0 ||
-    adds.length > 0 ||
-    skips.length > 0 ||
-    mismatches.length > 0 ||
-    extras.length > 0
-  );
 }
 
 function reportDrift({ extras, mismatches, skips }) {
