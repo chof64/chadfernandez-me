@@ -53,15 +53,16 @@ const isEmpty = !failed && linkableProjects.length === 0;
     {!(failed || isEmpty) && (
       <ul class="mt-12 divide-y divide-border">
         {linkableProjects.map((project) => (
-          <li class="py-8 first:pt-0 last:pb-0">
+          <li class="relative -mx-4 px-4 py-6 transition-colors hover:bg-muted/50">
             <div class="flex items-start justify-between gap-4">
-              <a class="group" href={`/projects/${project.data.slug}`}>
-                <h2 class="font-semibold text-xl tracking-tight group-hover:underline">
+              <a href={`/projects/${project.data.slug}`}>
+                <span aria-hidden="true" class="absolute inset-0" />
+                <h2 class="font-semibold text-xl tracking-tight">
                   {project.data.title}
                 </h2>
               </a>
               {(project.data.website || project.data.repository) && (
-                <div class="flex shrink-0 items-center gap-1">
+                <div class="relative z-10 flex shrink-0 items-center gap-1">
                   {project.data.repository && (
                     <a
                       class="p-1.5 text-muted-foreground transition-colors hover:text-foreground"

@@ -57,10 +57,12 @@ whitespace — no cards, no decorative fills, no pills on the homepage.
   underline on hover.
 - **Tech stack:** a single comma-separated text line under the section
   heading — no tags.
-- **Blog list:** flat rows — date, `text-xl` title with `group-hover:underline`,
-  two-line excerpt. No dividers, no fills.
-- **Projects list:** divided rows — `text-xl` title linking to the case study,
-  repo/site icon links at right, muted excerpt below. No dates, no fills.
+- **Blog list:** flat rows — the whole row links, with a subtle hover wash
+  instead of an underline. Date, `text-xl` title, two-line excerpt. No
+  dividers, no static fills.
+- **Projects list:** divided rows — the whole row links to the case study via
+  a stretched title link, with repo/site icon links floating above it at
+  right and a muted excerpt below. Hover wash, no dates, no static fills.
 - **Post page:** pill back-link, display title, date/author line, term pills,
   `rounded-3xl` featured image, `.emdash-prose` body (token-driven, follows
   dark mode). The only page still using pills.
