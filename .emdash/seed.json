@@ -110,7 +110,8 @@
         {
           "slug": "content",
           "label": "Content",
-          "type": "portableText"
+          "type": "portableText",
+          "searchable": true
         },
         {
           "slug": "engagements",
