@@ -40,6 +40,8 @@ export interface Project {
   slug: string | null;
   status: string;
   title: string;
+  repository?: string;
+  website?: string;
   content?: PortableTextBlock[];
   excerpt?: string;
   createdAt: Date;
