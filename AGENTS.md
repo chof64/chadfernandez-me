@@ -23,6 +23,7 @@ Run `pnpm build` when changing build config, dependencies, routes, or assets.
 | `pnpm emdash types` | Regenerate `emdash-env.d.ts` from a running EmDash instance |
 | `pnpm db:seed` | Apply `.emdash/seed.json` to the local D1 database |
 | `pnpm db:seed:export` | Regenerate `.emdash/seed.json` from the local D1 database |
+| `pnpm db:push` | Push `.emdash/seed.json` schema to a live instance (additive; needs `--url`) |
 | `pnpm check` | Biome lint |
 | `pnpm check:write` | Fix safe Biome issues |
 | `pnpm check:unsafe` | Fix all Biome issues |

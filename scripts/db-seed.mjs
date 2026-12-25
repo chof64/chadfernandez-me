@@ -19,11 +19,16 @@ import {
   readFileSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import {
+  extractJson,
+  fail,
+  packageBin,
+  root,
+  runEmdash,
+  SEED_PATH,
+} from "./emdash.mjs";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const SEED_PATH = join(root, ".emdash", "seed.json");
 const D1_DIR = join(
   root,
   ".wrangler",
@@ -34,11 +39,6 @@ const D1_DIR = join(
 );
 const D1_DATABASE_NAME_RE =
   /\[\[d1_databases]][^[]*?database_name\s*=\s*"([^"]+)"/;
-
-function fail(message) {
-  console.error(`db-seed: ${message}`);
-  process.exit(1);
-}
 
 /** Absolute path of the local D1 sqlite file, or null when dev never ran. */
 function findLocalD1() {
@@ -68,20 +68,6 @@ function d1DatabaseName() {
   return match[1];
 }
 
-function packageBin(packageName, binName) {
-  const packageDir = join(root, "node_modules", packageName);
-  const packagePath = join(packageDir, "package.json");
-  if (!existsSync(packagePath)) {
-    fail(`run \`pnpm install\` first (${packageName} is missing)`);
-  }
-  const bin = JSON.parse(readFileSync(packagePath, "utf8")).bin;
-  const relative = typeof bin === "string" ? bin : bin[binName];
-  if (!relative) {
-    fail(`could not find the ${binName} binary in ${packageName}`);
-  }
-  return join(packageDir, relative);
-}
-
 /**
  * Create local D1 state via wrangler (no auth needed for --local), then
  * return the sqlite path. Wrangler and `pnpm dev` share the same file.
@@ -107,23 +93,6 @@ function bootstrapLocalD1() {
     );
   }
   return findLocalD1();
-}
-
-function runEmdash(args, { capture = false } = {}) {
-  const result = spawnSync(
-    process.execPath,
-    [packageBin("emdash", "emdash"), ...args],
-    {
-      cwd: root,
-      encoding: "utf8",
-      maxBuffer: 256 * 1024 * 1024,
-      stdio: capture ? "pipe" : "inherit",
-    }
-  );
-  if (!capture && result.status !== 0) {
-    process.exit(result.status ?? 1);
-  }
-  return result;
 }
 
 function applySeed(extras) {
@@ -176,14 +145,9 @@ function exportSeed(extras) {
     process.stderr.write(result.stderr);
     process.exit(result.status ?? 1);
   }
-  const stdout = result.stdout ?? "";
-  const jsonText = stdout.slice(
-    stdout.indexOf("{"),
-    stdout.lastIndexOf("}") + 1
-  );
   let seed;
   try {
-    seed = JSON.parse(jsonText);
+    seed = JSON.parse(extractJson(result.stdout ?? ""));
   } catch {
     fail("could not parse seed JSON from export-seed output");
   }

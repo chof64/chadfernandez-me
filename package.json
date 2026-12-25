@@ -18,7 +18,8 @@
     "typecheck": "astro sync && astro check",
     "emdash": "emdash",
     "db:seed": "node scripts/db-seed.mjs apply",
-    "db:seed:export": "node scripts/db-seed.mjs export"
+    "db:seed:export": "node scripts/db-seed.mjs export",
+    "db:push": "node scripts/db-push.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.10",

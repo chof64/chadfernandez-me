@@ -21,6 +21,16 @@ Content types and entries live in D1, so a fresh checkout starts with an empty l
 
 Exports are schema-only by default (collections, fields, taxonomies, menus). Extra arguments pass through to EmDash, e.g. `pnpm db:seed:export -- --with-content=all` to include entries. To seed from production instead of a local database, export the D1 dump first as described in [EmDash's schema-evolution guide](https://docs.emdashcms.com/deployment/schema-evolution/).
 
+### Pushing schema to production
+
+Content-model changes ship to live instances with `emdash schema` under the hood — never by hand-writing SQL:
+
+1. Authenticate once with `pnpm emdash login --url https://chadfernandez.me` (device flow), or create an API token in admin **Settings → API Tokens** and export `EMDASH_TOKEN` (CI-friendly).
+2. Preview the plan: `pnpm db:push --url https://chadfernandez.me --dry-run`.
+3. Apply: `pnpm db:push --url https://chadfernandez.me` (prompts for confirmation; `--yes` skips it, `EMDASH_URL` replaces `--url`).
+
+The push diffs `.emdash/seed.json` against the target and is additive-only: it creates missing collections and adds missing fields, never deletes, renames, or alters anything. It stops on the first error and is safe to re-run. Reference fields are skipped (create relations in admin), and type mismatches are reported rather than fixed. Rehearse risky changes against a branch preview environment first.
+
 Run `pnpm check`, `pnpm typecheck`, and `pnpm test` before committing, and `pnpm build` to verify the production build:
 
 ```sh
