@@ -31,6 +31,8 @@ Content-model changes ship to live instances with `emdash schema` under the hood
 
 The push diffs `.emdash/seed.json` against the target and is additive-only: it creates missing collections and adds missing fields, never deletes, renames, or alters anything. It stops on the first error and is safe to re-run. Reference fields are skipped (create relations in admin), and type mismatches are reported rather than fixed. Rehearse risky changes against a branch preview environment first.
 
+CI runs `pnpm db:push --check` against production on every PR and main push, failing when production is behind the seed. Store the API token as the `EMDASH_TOKEN` repository secret (repo **Settings → Secrets and variables → Actions**). This enforces the safe rollout order for additive changes: push the schema first, then merge and deploy the code that reads it. Schema is never applied automatically — a human always runs the push.
+
 Run `pnpm check`, `pnpm typecheck`, and `pnpm test` before committing, and `pnpm build` to verify the production build:
 
 ```sh

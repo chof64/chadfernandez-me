@@ -33,8 +33,15 @@ Options:
   --check         Like --dry-run, but exit 1 when the target differs (for CI).`);
 }
 
+const BOOLEAN_FLAGS = {
+  "--check": "check",
+  "--dry-run": "dryRun",
+  "--yes": "yes",
+};
+
 function parseArgs(argv) {
   const options = {
+    check: false,
     dryRun: false,
     token: null,
     url: process.env.EMDASH_URL ?? null,
@@ -45,10 +52,8 @@ function parseArgs(argv) {
     if (arg === "--help" || arg === "-h") {
       printHelp();
       process.exit(0);
-    } else if (arg === "--yes") {
-      options.yes = true;
-    } else if (arg === "--dry-run") {
-      options.dryRun = true;
+    } else if (Object.hasOwn(BOOLEAN_FLAGS, arg)) {
+      options[BOOLEAN_FLAGS[arg]] = true;
     } else if (arg === "--url" || arg === "--token") {
       const value = argv[i + 1];
       if (value === undefined) {
@@ -254,7 +259,7 @@ function applyAdds(seed, url, token) {
 }
 
 async function main() {
-  const { dryRun, token, url, yes } = parseArgs(process.argv.slice(2));
+  const { check, dryRun, token, url, yes } = parseArgs(process.argv.slice(2));
   if (!url) {
     fail("target required: pass --url https://... or set EMDASH_URL");
   }
@@ -266,8 +271,11 @@ async function main() {
   printPlan(plan);
 
   const pending = plan.creates.length + plan.adds.length;
-  if (dryRun) {
+  if (dryRun || check) {
     console.log(`db-push: dry run, nothing applied (${pending} pending)`);
+    if (check && drifts(plan)) {
+      fail("target differs from the seed; run without --check to apply");
+    }
     return;
   }
   if (pending === 0) {
@@ -289,6 +297,15 @@ async function main() {
     `db-push: done (${plan.creates.length} created, ${applied} added)`
   );
   reportDrift(plan.skips, plan.mismatches);
+}
+
+function drifts({ adds, creates, mismatches, skips }) {
+  return (
+    creates.length > 0 ||
+    adds.length > 0 ||
+    skips.length > 0 ||
+    mismatches.length > 0
+  );
 }
 
 function reportDrift(skips, mismatches) {

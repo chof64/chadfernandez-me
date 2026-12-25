@@ -1,0 +1,43 @@
+name: Schema
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: schema-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Fails when production is behind .emdash/seed.json. Create an API
+      # token in admin Settings → API Tokens and store it as the
+      # EMDASH_TOKEN repository secret, then push schema from your machine:
+      # pnpm db:push --url https://chadfernandez.me
+      - name: Check production schema matches seed
+        env:
+          EMDASH_URL: https://chadfernandez.me
+          EMDASH_TOKEN: ${{ secrets.EMDASH_TOKEN }}
+        run: pnpm db:push --check
