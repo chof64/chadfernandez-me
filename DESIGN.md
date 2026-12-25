@@ -31,7 +31,7 @@ whitespace — no cards, no decorative fills, no pills on the homepage.
 
 | Use | Style |
 |-----|-------|
-| Page/display titles | `text-4xl sm:text-5xl` (post: `sm:text-[2.75rem]`), semibold, `tracking-tight`, `text-balance` |
+| Page/display titles | `text-4xl sm:text-5xl` (detail: `text-3xl sm:text-4xl`), semibold, `tracking-tight`, `text-balance` |
 | Section headings | `text-lg`, semibold, `tracking-tight` |
 | Body | Base/`text-lg` relaxed on hero; `text-sm` relaxed for meta and descriptions |
 | Meta | `text-sm text-muted-foreground`; secondary text uses `muted-foreground/80` |
@@ -63,9 +63,11 @@ whitespace — no cards, no decorative fills, no pills on the homepage.
 - **Projects list:** divided rows — the whole row links to the case study via
   a stretched title link, with repo/site icon links floating above it at
   right and a muted excerpt below. Hover wash, no dates, no static fills.
-- **Post page:** pill back-link, display title, date/author line, term pills,
-  `rounded-3xl` featured image, `.emdash-prose` body (token-driven, follows
-  dark mode). The only page still using pills.
+- **Detail pages (post, project, engagement):** pill back-link, `text-3xl
+  sm:text-4xl` title, read-time/date line (`Updated …` tooltip on hover when
+  revised), term pills, `rounded-3xl` featured image on posts,
+  `.emdash-prose` body in system serif at 18px (token-driven, follows dark
+  mode). The only pages still using pills.
 - **Activity graph:** borderless section; contribution cells use `rounded-[4px]`.
 - **Header:** inline nav links plus a borderless circular theme toggle with
   press-down scale.

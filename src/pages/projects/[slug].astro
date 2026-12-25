@@ -3,7 +3,12 @@ import { PortableText } from "emdash/ui";
 import GitHubIcon from "~/components/github-icon.astro";
 import GlobeIcon from "~/components/globe-icon.astro";
 import Layout from "~/layouts/layout.astro";
-import { getPublishedProject, projectDisplayDate } from "~/lib/projects";
+import {
+  formatProjectDate,
+  getPublishedProject,
+  projectDisplayDate,
+} from "~/lib/projects";
+import { readTimeLabel } from "~/lib/reading";
 import { getSafeSiteSettings } from "~/lib/site-settings";
 
 const slug = Astro.params.slug ?? "";
@@ -34,6 +39,11 @@ if (!(failed || project)) {
 const siteName = siteSettings.title || "Chad Fernandez";
 const data = project?.data;
 const displayDate = data ? projectDisplayDate(data) : null;
+const readTime = data ? readTimeLabel(data.content) : null;
+const updatedDate =
+  data && data.updatedAt > (data.publishedAt ?? data.createdAt)
+    ? formatProjectDate(data.updatedAt)
+    : null;
 const author = data?.byline?.displayName ?? null;
 const terms = data?.terms ? Object.values(data.terms).flat() : [];
 const linkedEngagements =
@@ -89,15 +99,20 @@ const title = data ? `${data.title} | ${siteName}` : `Projects | ${siteName}`;
           )}
 
           <h1
-            class="text-balance font-semibold text-4xl tracking-tight sm:text-[2.75rem] sm:leading-[1.1]"
+            class="text-balance font-semibold text-3xl tracking-tight sm:text-4xl"
             {...project.edit.title}
           >
             {data.title}
           </h1>
 
-          {(displayDate || author) && (
-            <p class="mt-4 text-muted-foreground text-sm">
-              {[displayDate, author].filter(Boolean).join(" · ")}
+          {(readTime || displayDate) && (
+            <p class="group relative mt-4 w-fit text-muted-foreground text-sm">
+              {[readTime, displayDate].filter(Boolean).join(" · ")}
+              {updatedDate && (
+                <span class="pointer-events-none absolute top-full left-0 z-10 mt-1 hidden whitespace-nowrap rounded-lg border border-border bg-muted px-2.5 py-1 text-muted-foreground text-xs group-hover:block">
+                  Updated {updatedDate}
+                </span>
+              )}
             </p>
           )}
 
