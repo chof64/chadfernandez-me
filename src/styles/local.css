@@ -32,8 +32,11 @@
 }
 
 /* Article body rendered from EmDash Portable Text. Uses theme tokens so it
-   follows light/dark mode without extra variants. */
+   follows light/dark mode without extra variants. System serif, slightly
+   larger than UI text for comfortable long-form reading. */
 .emdash-prose {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: 1.125rem;
   line-height: 1.75;
   color: var(--foreground);
   overflow-wrap: break-word;
@@ -107,6 +110,7 @@
 
 .emdash-prose code {
   padding: 0.15em 0.4em;
+  font-family: var(--font-mono);
   font-size: 0.875em;
   background-color: var(--muted);
   border-radius: var(--radius-sm);
@@ -115,6 +119,7 @@
 .emdash-prose pre {
   padding: 1em;
   overflow-x: auto;
+  font-family: var(--font-mono);
   background-color: var(--muted);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
