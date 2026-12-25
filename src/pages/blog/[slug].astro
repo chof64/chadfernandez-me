@@ -1,5 +1,6 @@
 ---
 import { Image, PortableText } from "emdash/ui";
+import ArrowLeftIcon from "~/components/arrow-left-icon.astro";
 import Layout from "~/layouts/layout.astro";
 import { formatPostDate, getPublishedPost, postDisplayDate } from "~/lib/posts";
 import { readTimeLabel } from "~/lib/reading";
@@ -67,7 +68,8 @@ const title = data ? `${data.title} | ${siteName}` : `Blog | ${siteName}`;
       class="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-1.5 text-muted-foreground text-sm transition duration-150 hover:bg-muted hover:text-foreground active:scale-[0.97]"
       href="/blog"
     >
-      ← All posts
+      <ArrowLeftIcon />
+      All posts
     </a>
 
     {failed || !post || !data ? (

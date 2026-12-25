@@ -1,5 +1,6 @@
 ---
 import { PortableText } from "emdash/ui";
+import ArrowLeftIcon from "~/components/arrow-left-icon.astro";
 import Layout from "~/layouts/layout.astro";
 import {
   engagementDisplayDate,
@@ -76,7 +77,8 @@ const title = data
       class="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-1.5 text-muted-foreground text-sm transition duration-150 hover:bg-muted hover:text-foreground active:scale-[0.97]"
       href="/engagements"
     >
-      ← All engagements
+      <ArrowLeftIcon />
+      All engagements
     </a>
 
     {failed || !engagement || !data ? (
