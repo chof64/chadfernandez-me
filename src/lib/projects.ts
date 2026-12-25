@@ -25,6 +25,9 @@ export interface ProjectResult {
   project: ProjectDetailEntry | null;
 }
 
+/** Max featured projects shown on the homepage. */
+export const FEATURED_PROJECTS_LIMIT = 5;
+
 const DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
   month: "short",
@@ -51,6 +54,21 @@ export function projectDisplayDate(
   project: Pick<ProjectData, "createdAt" | "publishedAt">
 ): string | null {
   return formatProjectDate(project.publishedAt ?? project.createdAt);
+}
+
+/**
+ * Featured projects for the homepage: entries flagged `featured` in the CMS
+ * that have a slug, capped at `limit`.
+ */
+export function selectFeaturedProjects(
+  projects: ProjectEntry[],
+  limit: number = FEATURED_PROJECTS_LIMIT
+): ProjectEntry[] {
+  return projects
+    .filter(
+      (project) => Boolean(project.data.slug) && project.data.featured === true
+    )
+    .slice(0, limit);
 }
 
 /**

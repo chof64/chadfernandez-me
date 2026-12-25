@@ -11,6 +11,16 @@ pnpm dev
 
 The EmDash admin UI is available locally at `/_emdash/admin`. No `.env` or `.dev.vars` file is required to run locally; if you need local Worker runtime secrets (such as `EMDASH_ENCRYPTION_KEY` from `pnpm emdash secrets generate`), copy `.dev.vars.example` to `.dev.vars`.
 
+### Seeding local content
+
+Content types and entries live in D1, so a fresh checkout starts with an empty local database. The committed `.emdash/seed.json` keeps every checkout in sync:
+
+- **Fresh checkout:** just run `pnpm dev` — EmDash initializes a new local database from the seed file automatically.
+- **Existing checkout:** run `pnpm db:seed` after pulling seed changes. It applies the seed to your local database, skipping entries that already exist.
+- **After changing the schema in `/_emdash/admin`:** run `pnpm db:seed:export` to regenerate the seed from your local database, review the diff, and commit it. The export refuses to drop collections that are in the committed seed but missing locally (pass `--force` to override).
+
+Exports are schema-only by default (collections, fields, taxonomies, menus). Extra arguments pass through to EmDash, e.g. `pnpm db:seed:export -- --with-content=all` to include entries. To seed from production instead of a local database, export the D1 dump first as described in [EmDash's schema-evolution guide](https://docs.emdashcms.com/deployment/schema-evolution/).
+
 Run `pnpm check`, `pnpm typecheck`, and `pnpm test` before committing, and `pnpm build` to verify the production build:
 
 ```sh

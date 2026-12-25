@@ -40,10 +40,11 @@ export interface Project {
   slug: string | null;
   status: string;
   title: string;
+  excerpt?: string;
+  featured?: boolean;
   repository?: string;
   website?: string;
   content?: PortableTextBlock[];
-  excerpt?: string;
   createdAt: Date;
   updatedAt: Date;
   publishedAt: Date | null;
@@ -57,8 +58,9 @@ export interface Engagement {
   slug: string | null;
   status: string;
   title: string;
-  content?: PortableTextBlock[];
   excerpt?: string;
+  featured?: boolean;
+  content?: PortableTextBlock[];
   createdAt: Date;
   updatedAt: Date;
   publishedAt: Date | null;

@@ -57,6 +57,11 @@ whitespace — no cards, no decorative fills, no pills on the homepage.
   underline on hover.
 - **Tech stack:** a single comma-separated text line under the section
   heading — no tags.
+- **Home featured work:** `Projects` then `Engagements` sections above Recent
+  Activity — `featured` entries only, capped at five each, with a muted "View
+  more" link to the full list. Rows are minimal: title plus repo/site icon
+  links for projects, title alone for engagements. Empty sections render
+  nothing.
 - **Blog list:** flat rows — the whole row links, with a subtle hover wash
   instead of an underline. Date, `text-xl` title, two-line excerpt. No
   dividers, no static fills.

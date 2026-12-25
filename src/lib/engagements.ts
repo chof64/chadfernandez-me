@@ -25,6 +25,9 @@ export interface EngagementResult {
   isPreview: boolean;
 }
 
+/** Max featured engagements shown on the homepage. */
+export const FEATURED_ENGAGEMENTS_LIMIT = 5;
+
 const DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
   month: "short",
@@ -51,6 +54,22 @@ export function engagementDisplayDate(
   engagement: Pick<EngagementData, "createdAt" | "publishedAt">
 ): string | null {
   return formatEngagementDate(engagement.publishedAt ?? engagement.createdAt);
+}
+
+/**
+ * Featured engagements for the homepage: entries flagged `featured` in the
+ * CMS that have a slug, capped at `limit`.
+ */
+export function selectFeaturedEngagements(
+  engagements: EngagementEntry[],
+  limit: number = FEATURED_ENGAGEMENTS_LIMIT
+): EngagementEntry[] {
+  return engagements
+    .filter(
+      (engagement) =>
+        Boolean(engagement.data.slug) && engagement.data.featured === true
+    )
+    .slice(0, limit);
 }
 
 /**
