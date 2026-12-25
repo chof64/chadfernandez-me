@@ -1,0 +1,213 @@
+{
+  "$schema": "https://emdashcms.com/seed.schema.json",
+  "version": "1",
+  "meta": {
+    "name": "Exported Seed",
+    "description": "Exported from existing EmDash database"
+  },
+  "blockTypes": [],
+  "collections": [
+    {
+      "slug": "pages",
+      "label": "Pages",
+      "labelSingular": "Page",
+      "supports": [
+        "drafts",
+        "revisions",
+        "search"
+      ],
+      "sortOrder": 0,
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true,
+          "searchable": true
+        },
+        {
+          "slug": "content",
+          "label": "Content",
+          "type": "portableText",
+          "searchable": true
+        }
+      ]
+    },
+    {
+      "slug": "posts",
+      "label": "Posts",
+      "labelSingular": "Post",
+      "supports": [
+        "drafts",
+        "revisions",
+        "search"
+      ],
+      "sortOrder": 1,
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true,
+          "searchable": true
+        },
+        {
+          "slug": "featured_image",
+          "label": "Featured Image",
+          "type": "image"
+        },
+        {
+          "slug": "content",
+          "label": "Content",
+          "type": "portableText",
+          "searchable": true
+        },
+        {
+          "slug": "excerpt",
+          "label": "Excerpt",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "slug": "projects",
+      "label": "Projects",
+      "labelSingular": "Project",
+      "supports": [
+        "drafts",
+        "revisions",
+        "search"
+      ],
+      "sortOrder": 2,
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true,
+          "searchable": true
+        },
+        {
+          "slug": "excerpt",
+          "label": "Excerpt",
+          "type": "text"
+        },
+        {
+          "slug": "featured",
+          "label": "Featured",
+          "type": "boolean"
+        },
+        {
+          "slug": "repository",
+          "label": "Repository",
+          "type": "url"
+        },
+        {
+          "slug": "website",
+          "label": "Website",
+          "type": "url"
+        },
+        {
+          "slug": "content",
+          "label": "Content",
+          "type": "portableText",
+          "searchable": true
+        },
+        {
+          "slug": "engagements",
+          "label": "Engagements",
+          "type": "reference",
+          "validation": {
+            "relation": "engagements_projects",
+            "relationSide": "child",
+            "targetCollection": "engagements"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "engagements",
+      "label": "Engagements",
+      "labelSingular": "Engagement",
+      "supports": [
+        "drafts",
+        "revisions",
+        "search"
+      ],
+      "sortOrder": 3,
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true,
+          "searchable": true
+        },
+        {
+          "slug": "excerpt",
+          "label": "Excerpt",
+          "type": "text"
+        },
+        {
+          "slug": "featured",
+          "label": "Featured",
+          "type": "boolean"
+        },
+        {
+          "slug": "content",
+          "label": "Content",
+          "type": "portableText",
+          "searchable": true
+        },
+        {
+          "slug": "projects",
+          "label": "Projects",
+          "type": "reference",
+          "validation": {
+            "relation": "engagements_projects",
+            "relationSide": "parent",
+            "targetCollection": "projects"
+          }
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "slug": "engagements_projects",
+      "parentCollection": "engagements",
+      "childCollection": "projects",
+      "parentLabel": "Engagements",
+      "parentLabelSingular": "Engagement",
+      "childLabel": "Projects",
+      "childLabelSingular": "Project",
+      "maxChildrenPerParent": null,
+      "maxParentsPerChild": null
+    }
+  ],
+  "defaultLocale": "en",
+  "taxonomies": [
+    {
+      "id": "tax:category",
+      "name": "category",
+      "label": "Categories",
+      "labelSingular": "Category",
+      "hierarchical": true,
+      "collections": [
+        "posts"
+      ]
+    },
+    {
+      "id": "tax:tag",
+      "name": "tag",
+      "label": "Tags",
+      "labelSingular": "Tag",
+      "hierarchical": false,
+      "collections": [
+        "posts"
+      ]
+    }
+  ],
+  "menus": [],
+  "widgetAreas": []
+}

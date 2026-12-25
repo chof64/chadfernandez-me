@@ -39,7 +39,14 @@ export default defineConfig({
     "/": {
       maxAge: 3600,
       swr: 604_800,
-      tags: ["posts", "pages", "emdash:settings", "all"],
+      tags: [
+        "posts",
+        "pages",
+        "projects",
+        "engagements",
+        "emdash:settings",
+        "all",
+      ],
     },
     "/blog": {
       maxAge: 3600,

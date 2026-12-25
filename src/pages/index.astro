@@ -1,14 +1,30 @@
 ---
+import HomeEngagements from "~/components/home-engagements.astro";
 import HomeGitHub from "~/components/home-github.astro";
+import HomeProjects from "~/components/home-projects.astro";
 import HomeSkills from "~/components/home-skills.astro";
 import Layout from "~/layouts/layout.astro";
 import { fetchGitHubContributions } from "~/lib/contributions";
+import {
+  listPublishedEngagements,
+  selectFeaturedEngagements,
+} from "~/lib/engagements";
+import { listPublishedProjects, selectFeaturedProjects } from "~/lib/projects";
 import { getSafeSiteSettings } from "~/lib/site-settings";
 
-const [contributions, siteSettings] = await Promise.all([
-  fetchGitHubContributions(),
-  getSafeSiteSettings(Astro.locals, Astro.cache, Astro.response.headers),
-]);
+const [contributions, siteSettings, projectResult, engagementResult] =
+  await Promise.all([
+    fetchGitHubContributions(),
+    getSafeSiteSettings(Astro.locals, Astro.cache, Astro.response.headers),
+    listPublishedProjects(Astro.cache),
+    listPublishedEngagements(Astro.cache),
+  ]);
+
+const featuredProjects = selectFeaturedProjects(projectResult.projects);
+const featuredEngagements = selectFeaturedEngagements(
+  engagementResult.engagements
+);
+const contentFailed = projectResult.failed || engagementResult.failed;
 
 if (
   !(
@@ -17,7 +33,7 @@ if (
     Astro.response.headers.has("Cache-Control")
   )
 ) {
-  if (contributions) {
+  if (contributions && !contentFailed) {
     Astro.response.headers.set(
       "Cache-Control",
       "public, max-age=300, stale-while-revalidate=86400"
@@ -88,6 +104,10 @@ const contactLinkClass =
     </section>
 
     <div class="mt-20 space-y-16">
+      <HomeProjects projects={featuredProjects} />
+
+      <HomeEngagements engagements={featuredEngagements} />
+
       <HomeGitHub contributions={contributions} />
 
       <HomeSkills />

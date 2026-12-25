@@ -1,6 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { engagementDisplayDate, formatEngagementDate } from "./engagements.ts";
+import {
+  type EngagementEntry,
+  engagementDisplayDate,
+  formatEngagementDate,
+  selectFeaturedEngagements,
+} from "./engagements.ts";
+
+function fakeEngagement(
+  slug: string | null,
+  featured?: boolean | null
+): EngagementEntry {
+  return { data: { featured, slug } } as unknown as EngagementEntry;
+}
 
 test("formats CMS dates as short US dates", () => {
   assert.equal(
@@ -32,4 +44,28 @@ test("prefers the publish date over the creation date", () => {
     }),
     "Jan 1, 2026"
   );
+});
+
+test("selects only featured engagements that have a slug", () => {
+  const engagements = [
+    fakeEngagement("kept", true),
+    fakeEngagement(null, true),
+    fakeEngagement("not-featured", false),
+    fakeEngagement("no-flag"),
+    fakeEngagement("null-flag", null),
+  ];
+  assert.deepEqual(
+    selectFeaturedEngagements(engagements).map(
+      (engagement) => engagement.data.slug
+    ),
+    ["kept"]
+  );
+});
+
+test("caps featured engagements at the limit", () => {
+  const engagements = Array.from({ length: 7 }, (_, index) =>
+    fakeEngagement(`engagement-${index}`, true)
+  );
+  assert.equal(selectFeaturedEngagements(engagements).length, 5);
+  assert.equal(selectFeaturedEngagements(engagements, 2).length, 2);
 });

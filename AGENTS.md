@@ -21,6 +21,9 @@ Run `pnpm build` when changing build config, dependencies, routes, or assets.
 | `pnpm wrangler deploy` | Deploy `dist/` to Cloudflare Workers (manual) |
 | `pnpm emdash doctor` | Check EmDash Wrangler/scheduler wiring |
 | `pnpm emdash types` | Regenerate `emdash-env.d.ts` from a running EmDash instance |
+| `pnpm db:seed` | Apply `.emdash/seed.json` to the local D1 database |
+| `pnpm db:seed:export` | Regenerate `.emdash/seed.json` from the local D1 database |
+| `pnpm db:push` | Push `.emdash/seed.json` schema to a live instance (additive; needs `--url`) |
 | `pnpm check` | Biome lint |
 | `pnpm check:write` | Fix safe Biome issues |
 | `pnpm check:unsafe` | Fix all Biome issues |
@@ -31,6 +34,7 @@ Run `pnpm build` when changing build config, dependencies, routes, or assets.
 - Live content loader: `src/live.config.ts` (`_emdash` collection via `emdashLoader()`).
 - Worker entrypoint: `src/worker.ts` (re-exports `EmDashWorker as default`, `EmDashRoom`, `EmDashRoomSite`, `PluginBridge`).
 - Generated collection types: `emdash-env.d.ts` (committed baseline; regenerated on `pnpm dev` or `pnpm emdash types`).
+- Committed dev seed: `.emdash/seed.json` (fresh local/preview databases initialize from it automatically; refresh with `pnpm db:seed:export` after schema changes, apply to existing local state with `pnpm db:seed`).
 - Wrangler bindings (`wrangler.toml`): D1 (`DB` -> `chadfernandez-me-db`), R2 (`MEDIA` -> `chadfernandez-me-media`), Cron (`* * * * *`), plus isolated `[previews]` bindings (`chadfernandez-me-db-preview`, `chadfernandez-me-media-preview`).
 - `@astrojs/cloudflare` binds a `SESSION` KV namespace for EmDash admin sessions (auto-provisioned on `wrangler deploy`; requires a preview `SESSION` KV namespace ID in `[previews]` for `wrangler preview`).
 - Deployed via Cloudflare Dashboard Git integration (**Workers Builds**): `pnpm build` then `pnpm wrangler deploy`.
