@@ -1,28 +1,21 @@
 ---
 import Layout from "~/layouts/layout.astro";
-import {
-  engagementDisplayDate,
-  listPublishedEngagements,
-} from "~/lib/engagements";
+import { entryDisplayDate, listPublishedEntries } from "~/lib/collection";
+import { setPageCacheHeaders } from "~/lib/page-cache";
 import { getSafeSiteSettings } from "~/lib/site-settings";
 
-const [siteSettings, { engagements, failed }] = await Promise.all([
+const [siteSettings, { entries: engagements, failed }] = await Promise.all([
   getSafeSiteSettings(Astro.locals, Astro.cache, Astro.response.headers),
-  listPublishedEngagements(Astro.cache),
+  listPublishedEntries("engagements", Astro.cache),
 ]);
 
-if (
-  !(
-    Astro.locals.user ||
-    siteSettings.staging ||
-    Astro.response.headers.has("Cache-Control")
-  )
-) {
-  Astro.response.headers.set(
-    "Cache-Control",
-    failed ? "no-store" : "public, max-age=300, stale-while-revalidate=86400"
-  );
-}
+setPageCacheHeaders({
+  cache: Astro.cache,
+  failed,
+  headers: Astro.response.headers,
+  staging: siteSettings.staging,
+  user: Astro.locals.user,
+});
 
 const siteName = siteSettings.title || "Chad Fernandez";
 const linkableEngagements = engagements.filter(
@@ -57,28 +50,29 @@ const isEmpty = !failed && linkableEngagements.length === 0;
     )}
     {!(failed || isEmpty) && (
       <ul class="mt-12 space-y-2">
-        {linkableEngagements.map((engagement) => (
-          <li>
-            <a
-              class="-mx-4 block rounded-xl px-4 py-4 transition-colors hover:bg-muted/50"
-              href={`/engagements/${engagement.data.slug}`}
-            >
-              {engagementDisplayDate(engagement.data) && (
-                <p class="text-muted-foreground text-sm">
-                  {engagementDisplayDate(engagement.data)}
-                </p>
-              )}
-              <h2 class="mt-1.5 font-semibold text-xl tracking-tight">
-                {engagement.data.title}
-              </h2>
-              {engagement.data.excerpt && (
-                <p class="mt-1.5 line-clamp-2 text-muted-foreground/80 text-sm leading-relaxed">
-                  {engagement.data.excerpt}
-                </p>
-              )}
-            </a>
-          </li>
-        ))}
+        {linkableEngagements.map((engagement) => {
+          const displayDate = entryDisplayDate(engagement.data);
+          return (
+            <li>
+              <a
+                class="-mx-4 block rounded-xl px-4 py-4 transition-colors hover:bg-muted/50"
+                href={`/engagements/${engagement.data.slug}`}
+              >
+                {displayDate && (
+                  <p class="text-muted-foreground text-sm">{displayDate}</p>
+                )}
+                <h2 class="mt-1.5 font-semibold text-xl tracking-tight">
+                  {engagement.data.title}
+                </h2>
+                {engagement.data.excerpt && (
+                  <p class="mt-1.5 line-clamp-2 text-muted-foreground/80 text-sm leading-relaxed">
+                    {engagement.data.excerpt}
+                  </p>
+                )}
+              </a>
+            </li>
+          );
+        })}
       </ul>
     )}
   </div>

@@ -1,0 +1,18 @@
+---
+import ArrowLeftIcon from "./arrow-left-icon.astro";
+
+interface Props {
+  href: string;
+  label: string;
+}
+
+const { href, label } = Astro.props;
+---
+
+<a
+  class="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-1.5 text-muted-foreground text-sm transition duration-150 hover:bg-muted hover:text-foreground active:scale-[0.97]"
+  href={href}
+>
+  <ArrowLeftIcon />
+  {label}
+</a>

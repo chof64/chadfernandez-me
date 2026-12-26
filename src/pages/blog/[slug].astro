@@ -1,31 +1,35 @@
 ---
 import { Image, PortableText } from "emdash/ui";
-import ArrowLeftIcon from "~/components/arrow-left-icon.astro";
+import DetailArticle from "~/components/detail-article.astro";
+import DetailFallback from "~/components/detail-fallback.astro";
 import Layout from "~/layouts/layout.astro";
-import { formatPostDate, getPublishedPost, postDisplayDate } from "~/lib/posts";
+import {
+  entryDisplayDate,
+  entryTerms,
+  entryUpdatedDate,
+  getPublishedEntry,
+} from "~/lib/collection";
+import { setPageCacheHeaders } from "~/lib/page-cache";
 import { readTimeLabel } from "~/lib/reading";
 import { getSafeSiteSettings } from "~/lib/site-settings";
 
 const slug = Astro.params.slug ?? "";
-const [siteSettings, { failed, isPreview, post }] = await Promise.all([
+const [siteSettings, { entry: post, failed, isPreview }] = await Promise.all([
   getSafeSiteSettings(Astro.locals, Astro.cache, Astro.response.headers),
-  getPublishedPost(slug, Astro.cache),
+  getPublishedEntry("posts", slug, Astro.cache, {
+    entryNoun: "post",
+    logTag: "blog",
+  }),
 ]);
 
-if (
-  !(
-    Astro.locals.user ||
-    siteSettings.staging ||
-    Astro.response.headers.has("Cache-Control")
-  )
-) {
-  Astro.response.headers.set(
-    "Cache-Control",
-    failed || isPreview
-      ? "no-store"
-      : "public, max-age=300, stale-while-revalidate=86400"
-  );
-}
+setPageCacheHeaders({
+  cache: Astro.cache,
+  failed,
+  headers: Astro.response.headers,
+  preview: isPreview,
+  staging: siteSettings.staging,
+  user: Astro.locals.user,
+});
 
 if (!(failed || post)) {
   Astro.response.status = 404;
@@ -33,14 +37,7 @@ if (!(failed || post)) {
 
 const siteName = siteSettings.title || "Chad Fernandez";
 const data = post?.data;
-const displayDate = data ? postDisplayDate(data) : null;
-const readTime = data ? readTimeLabel(data.content) : null;
-const updatedDate =
-  data && data.updatedAt > (data.publishedAt ?? data.createdAt)
-    ? formatPostDate(data.updatedAt)
-    : null;
 const author = data?.byline?.displayName ?? null;
-const terms = data?.terms ? Object.values(data.terms).flat() : [];
 const title = data ? `${data.title} | ${siteName}` : `Blog | ${siteName}`;
 ---
 
@@ -63,76 +60,40 @@ const title = data ? `${data.title} | ${siteName}` : `Blog | ${siteName}`;
   siteSettings={siteSettings}
   title={title}
 >
-  <div class="mx-auto my-24 max-w-2xl px-6 sm:px-8">
-    <a
-      class="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-1.5 text-muted-foreground text-sm transition duration-150 hover:bg-muted hover:text-foreground active:scale-[0.97]"
-      href="/blog"
+  {failed || !post || !data ? (
+    <DetailFallback
+      backHref="/blog"
+      backLabel="All posts"
+      message={failed
+          ? "Something went wrong while loading this post. Please try again later."
+          : "This post doesn't exist or was removed."}
+      title={failed ? "Couldn't load this post" : "Post not found"}
+    />
+  ) : (
+    <DetailArticle
+      backHref="/blog"
+      backLabel="All posts"
+      displayDate={entryDisplayDate(data)}
+      edit={post.edit}
+      isPreview={isPreview}
+      previewMessage="You're viewing a preview. This post isn't published yet."
+      readTime={readTimeLabel(data.content)}
+      terms={entryTerms(data)}
+      title={data.title}
+      titleEdit={post.edit.title}
+      updatedDate={entryUpdatedDate(data)}
     >
-      <ArrowLeftIcon />
-      All posts
-    </a>
-
-    {failed || !post || !data ? (
-        <div class="mt-10">
-          <h1 class="font-semibold text-3xl tracking-tight">
-            {failed ? "Couldn't load this post" : "Post not found"}
-          </h1>
-          <p class="mt-3 text-muted-foreground/80 leading-relaxed">
-            {failed
-              ? "Something went wrong while loading this post. Please try again later."
-              : "This post doesn't exist or was removed."}
-          </p>
-        </div>
-      ) : (
-        <article class="mt-10" {...post.edit}>
-          {isPreview && (
-            <p class="mb-6 rounded-2xl border border-border bg-muted px-5 py-3.5 text-muted-foreground text-sm">
-              You're viewing a preview. This post isn't published yet.
-            </p>
-          )}
-
-          <h1
-            class="text-balance font-semibold text-3xl tracking-tight sm:text-4xl"
-            {...post.edit.title}
-          >
-            {data.title}
-          </h1>
-
-          {(readTime || displayDate) && (
-            <p class="group relative mt-4 w-fit text-muted-foreground text-sm">
-              {[readTime, displayDate].filter(Boolean).join(" · ")}
-              {updatedDate && (
-                <span class="pointer-events-none absolute top-full left-0 z-10 mt-1 hidden whitespace-nowrap rounded-lg border border-border bg-muted px-2.5 py-1 text-muted-foreground text-xs group-hover:block">
-                  Updated {updatedDate}
-                </span>
-              )}
-            </p>
-          )}
-
-          {terms.length > 0 && (
-            <ul class="mt-5 flex flex-wrap gap-2.5">
-              {terms.map((term) => (
-                <li
-                  class="rounded-full border border-border px-3.5 py-1.5 text-muted-foreground text-xs"
-                >
-                  {term.label}
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {data.featured_image && (
-            <Image
-              class="mt-10 w-full rounded-3xl object-cover"
-              image={data.featured_image}
-              priority
-            />
-          )}
-
-          <div class="emdash-prose mt-10">
-            <PortableText value={data.content} />
-          </div>
-        </article>
+      {data.featured_image && (
+        <Image
+          class="mt-10 w-full rounded-3xl object-cover"
+          image={data.featured_image}
+          priority
+          slot="media"
+        />
       )}
-  </div>
+      <div class="emdash-prose mt-10">
+        <PortableText value={data.content} />
+      </div>
+    </DetailArticle>
+  )}
 </Layout>

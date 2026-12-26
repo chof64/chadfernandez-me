@@ -2,6 +2,9 @@ const CONTRIBUTIONS_API_URL =
   "https://github-contributions-api.jogruber.de/v4/chof64?y=last";
 const CONTRIBUTIONS_TIMEOUT_MS = 4000;
 
+/** How long a cached payload counts as fresh (12 hours). */
+export const CONTRIBUTIONS_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
+
 export interface Contribution {
   count: number;
   date: string;
@@ -100,6 +103,120 @@ export const fetchGitHubContributions = async (
     console.error("[github] Failed to fetch contributions:", error);
     return null;
   }
+};
+
+/** Minimal key/value store for the cached payload (backs onto Cache API). */
+export interface ContributionsStore {
+  load: () => Promise<unknown>;
+  save: (payload: {
+    contributions: Contribution[];
+    fetchedAt: number;
+  }) => Promise<void>;
+}
+
+/** ContributionsStore backed by a Cache API cache (e.g. caches.default). */
+export const createContributionsStore = (cache: Cache): ContributionsStore => {
+  const key = new Request(CONTRIBUTIONS_API_URL);
+  return {
+    load: async () => {
+      const hit = await cache.match(key);
+      return hit ? await hit.json() : null;
+    },
+    save: async (payload) => {
+      await cache.put(key, Response.json(payload));
+    },
+  };
+};
+
+/**
+ * Store backed by the Workers Cache API, or null where it is missing
+ * (local dev falls back to a direct fetch).
+ */
+export const getContributionsStore = (): ContributionsStore | null => {
+  if (typeof caches === "undefined") {
+    return null;
+  }
+  const storage = caches as CacheStorage & { default?: Cache };
+  return storage.default ? createContributionsStore(storage.default) : null;
+};
+
+interface CachedContributions {
+  contributions: Contribution[];
+  fetchedAt: number;
+}
+
+const isCachedContributions = (
+  value: unknown
+): value is CachedContributions => {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  return (
+    typeof (value as { fetchedAt?: unknown }).fetchedAt === "number" &&
+    parseContributionsPayload(value) !== null
+  );
+};
+
+export interface CachedContributionsDeps {
+  fetchImpl?: typeof fetch;
+  now?: () => number;
+  /** Nullish when no cache exists (local dev): fetches directly. */
+  store?: ContributionsStore | null;
+  waitUntil?: (promise: Promise<unknown>) => void;
+}
+
+/**
+ * Cache-first contributions with stale-while-revalidate: fresh cache is
+ * served without fetching, stale cache is served while a refresh runs in
+ * the background, and a miss fetches inline. A failed refresh keeps the
+ * previous entry, so a stale grid beats an empty one.
+ */
+export const fetchCachedGitHubContributions = async (
+  deps: CachedContributionsDeps = {}
+): Promise<Contribution[] | null> => {
+  const now = deps.now ?? Date.now;
+  const store = deps.store ?? null;
+
+  const refresh = async (): Promise<Contribution[] | null> => {
+    const contributions = await fetchGitHubContributions(deps.fetchImpl);
+    if (contributions && store) {
+      try {
+        await store.save({ contributions, fetchedAt: now() });
+      } catch (error) {
+        console.error("[github] Failed to cache contributions:", error);
+      }
+    }
+    return contributions;
+  };
+
+  if (!store) {
+    return refresh();
+  }
+
+  let cached: CachedContributions | null = null;
+  try {
+    const raw = await store.load();
+    if (isCachedContributions(raw)) {
+      cached = raw;
+    }
+  } catch (error) {
+    console.error("[github] Failed to read cached contributions:", error);
+  }
+
+  if (!cached) {
+    return refresh();
+  }
+  if (now() - cached.fetchedAt < CONTRIBUTIONS_CACHE_TTL_MS) {
+    return cached.contributions;
+  }
+
+  const pending = refresh();
+  if (deps.waitUntil) {
+    deps.waitUntil(pending);
+  } else {
+    pending.catch(() => undefined);
+  }
+  return cached.contributions;
 };
 
 export const toWeeks = (contributions: Contribution[]) => {

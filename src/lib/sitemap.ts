@@ -12,7 +12,7 @@ export const CUSTOM_SITEMAP_ROUTES: readonly string[] = [
   "/engagements",
 ];
 
-const TRAILING_SLASH_RE = /\/$/;
+const TRAILING_SLASH_RE = /\/+$/;
 const AMP_RE = /&/g;
 const LT_RE = /</g;
 const GT_RE = />/g;

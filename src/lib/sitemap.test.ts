@@ -12,6 +12,10 @@ test("normalizes trailing slash from site URL", () => {
     "https://chadfernandez.me"
   );
   assert.equal(
+    normalizeSiteUrl("https://chadfernandez.me//"),
+    "https://chadfernandez.me"
+  );
+  assert.equal(
     normalizeSiteUrl("https://chadfernandez.me"),
     "https://chadfernandez.me"
   );

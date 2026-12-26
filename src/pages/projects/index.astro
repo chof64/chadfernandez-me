@@ -2,26 +2,22 @@
 import GitHubIcon from "~/components/github-icon.astro";
 import GlobeIcon from "~/components/globe-icon.astro";
 import Layout from "~/layouts/layout.astro";
-import { listPublishedProjects } from "~/lib/projects";
+import { listPublishedEntries } from "~/lib/collection";
+import { setPageCacheHeaders } from "~/lib/page-cache";
 import { getSafeSiteSettings } from "~/lib/site-settings";
 
-const [siteSettings, { failed, projects }] = await Promise.all([
+const [siteSettings, { entries: projects, failed }] = await Promise.all([
   getSafeSiteSettings(Astro.locals, Astro.cache, Astro.response.headers),
-  listPublishedProjects(Astro.cache),
+  listPublishedEntries("projects", Astro.cache),
 ]);
 
-if (
-  !(
-    Astro.locals.user ||
-    siteSettings.staging ||
-    Astro.response.headers.has("Cache-Control")
-  )
-) {
-  Astro.response.headers.set(
-    "Cache-Control",
-    failed ? "no-store" : "public, max-age=300, stale-while-revalidate=86400"
-  );
-}
+setPageCacheHeaders({
+  cache: Astro.cache,
+  failed,
+  headers: Astro.response.headers,
+  staging: siteSettings.staging,
+  user: Astro.locals.user,
+});
 
 const siteName = siteSettings.title || "Chad Fernandez";
 const linkableProjects = projects.filter((project) => project.data.slug);

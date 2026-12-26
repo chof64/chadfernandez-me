@@ -1,0 +1,20 @@
+---
+import DetailBackLink from "./detail-back-link.astro";
+
+interface Props {
+  backHref: string;
+  backLabel: string;
+  message: string;
+  title: string;
+}
+
+const { backHref, backLabel, message, title } = Astro.props;
+---
+
+<div class="mx-auto my-24 max-w-2xl px-6 sm:px-8">
+  <DetailBackLink href={backHref} label={backLabel} />
+  <div class="mt-10">
+    <h1 class="font-semibold text-3xl tracking-tight">{title}</h1>
+    <p class="mt-3 text-muted-foreground/80 leading-relaxed">{message}</p>
+  </div>
+</div>

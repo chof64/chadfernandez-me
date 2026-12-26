@@ -1,0 +1,74 @@
+---
+import type { EditProxy, FieldAnnotation } from "emdash";
+import DetailBackLink from "./detail-back-link.astro";
+
+interface Props {
+  backHref: string;
+  backLabel: string;
+  displayDate?: string | null;
+  edit: EditProxy;
+  isPreview: boolean;
+  previewMessage: string;
+  readTime?: string | null;
+  terms?: { label: string }[];
+  title: string;
+  titleEdit?: Partial<FieldAnnotation>;
+  updatedDate?: string | null;
+}
+
+const {
+  backHref,
+  backLabel,
+  displayDate,
+  edit,
+  isPreview,
+  previewMessage,
+  readTime,
+  terms = [],
+  title,
+  titleEdit,
+  updatedDate,
+} = Astro.props;
+const meta = [readTime, displayDate].filter(Boolean).join(" · ");
+---
+
+<div class="mx-auto my-24 max-w-2xl px-6 sm:px-8">
+  <DetailBackLink href={backHref} label={backLabel} />
+  <article class="mt-10" {...edit}>
+    {isPreview && (
+      <p class="mb-6 rounded-2xl border border-border bg-muted px-5 py-3.5 text-muted-foreground text-sm">
+        {previewMessage}
+      </p>
+    )}
+    <h1
+      class="text-balance font-semibold text-3xl tracking-tight sm:text-4xl"
+      {...(titleEdit ?? {})}
+    >
+      {title}
+    </h1>
+    {meta && (
+      <p class="group relative mt-4 w-fit text-muted-foreground text-sm">
+        {meta}
+        {updatedDate && (
+          <span class="pointer-events-none absolute top-full left-0 z-10 mt-1 hidden whitespace-nowrap rounded-lg border border-border bg-muted px-2.5 py-1 text-muted-foreground text-xs group-hover:block">
+            Updated {updatedDate}
+          </span>
+        )}
+      </p>
+    )}
+    {terms.length > 0 && (
+      <ul class="mt-5 flex flex-wrap gap-2.5">
+        {terms.map((term) => (
+          <li
+            class="rounded-full border border-border px-3.5 py-1.5 text-muted-foreground text-xs"
+          >
+            {term.label}
+          </li>
+        ))}
+      </ul>
+    )}
+    <slot name="media" />
+    <slot />
+    <slot name="after" />
+  </article>
+</div>
