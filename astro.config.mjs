@@ -35,6 +35,10 @@ export default defineConfig({
   cache: {
     provider: cacheCloudflare(),
   },
+  redirects: {
+    "/blog": "/post",
+    "/blog/[slug]": "/post/[slug]",
+  },
   routeRules: {
     "/": {
       maxAge: 3600,
@@ -48,12 +52,12 @@ export default defineConfig({
         "all",
       ],
     },
-    "/blog": {
+    "/post": {
       maxAge: 3600,
       swr: 604_800,
       tags: ["posts", "emdash:settings", "all"],
     },
-    "/blog/[slug]": {
+    "/post/[slug]": {
       maxAge: 3600,
       swr: 604_800,
       tags: ["posts", "emdash:settings", "all"],

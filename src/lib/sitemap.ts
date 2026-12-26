@@ -7,7 +7,7 @@ export const STATIC_SITEMAP_PATH = "/sitemap-static.xml";
  */
 export const CUSTOM_SITEMAP_ROUTES: readonly string[] = [
   "/",
-  "/blog",
+  "/post",
   "/projects",
   "/engagements",
 ];
