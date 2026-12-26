@@ -5,8 +5,8 @@
  *   node scripts/db-seed.mjs apply    Apply .emdash/seed.json to local D1
  *   node scripts/db-seed.mjs export   Regenerate .emdash/seed.json from local D1
  *
- * Apply targets the wrangler local D1 sqlite file that `pnpm dev` uses
- * (`.wrangler/state/v3/d1/...`), bootstrapping it first when this checkout
+ * Apply targets the local D1 sqlite file that `pnpm dev` uses
+ * (`.cloudflare/state/v3/d1/...`), bootstrapping it first when this checkout
  * has never run dev. Extra arguments are forwarded to the underlying
  * `emdash seed` / `emdash export-seed` command, except `--force`, which
  * lets export drop collections missing from the local database.
@@ -32,14 +32,22 @@ import {
 
 const D1_DIR = join(
   root,
-  ".wrangler",
+  ".cloudflare",
   "state",
   "v3",
   "d1",
   "miniflare-D1DatabaseObject"
 );
-const D1_DATABASE_NAME_RE =
-  /\[\[d1_databases]][^[]*?database_name\s*=\s*"([^"]+)"/;
+/** Production worker config from cloudflare.config.ts (single source of truth). */
+async function productionWorkerConfig() {
+  const { default: define } = await import("../cloudflare.config.ts");
+  const config =
+    typeof define === "function" ? await define({ isPreview: false }) : define;
+  if (!config?.worker) {
+    fail("cloudflare.config.ts did not return a worker config");
+  }
+  return config.worker;
+}
 
 /** Absolute path of the local D1 sqlite file, or null when dev never ran. */
 function findLocalD1() {
@@ -57,52 +65,49 @@ function findLocalD1() {
   return matches.length === 1 ? join(D1_DIR, matches[0]) : null;
 }
 
-function d1DatabaseName() {
-  const match = readFileSync(join(root, "wrangler.toml"), "utf8").match(
-    D1_DATABASE_NAME_RE
-  );
-  if (!match) {
-    fail(
-      "could not find database_name under [[d1_databases]] in wrangler.toml"
-    );
+async function d1DatabaseId() {
+  const worker = await productionWorkerConfig();
+  const id = worker.env?.DB?.id;
+  if (typeof id !== "string" || id.length === 0) {
+    fail("could not find the DB binding id in cloudflare.config.ts");
   }
-  return match[1];
+  return id;
 }
 
 /**
- * Create local D1 state via wrangler (no auth needed for --local), then
- * return the sqlite path. Wrangler and `pnpm dev` share the same file.
+ * Create local D1 state via cf (no auth needed for --local), then
+ * return the sqlite path. cf --local and `pnpm dev` share the same file.
  */
-function bootstrapLocalD1() {
-  console.log("db-seed: no local D1 state; initializing with wrangler…");
+async function bootstrapLocalD1() {
+  console.log("db-seed: no local D1 state; initializing with cf…");
   const result = spawnSync(
     process.execPath,
     [
-      packageBin("wrangler", "wrangler"),
+      packageBin("cf", "cf"),
       "d1",
-      "execute",
-      d1DatabaseName(),
+      "raw",
+      await d1DatabaseId(),
       "--local",
-      "--command",
+      "--sql",
       "SELECT 1",
     ],
     { cwd: root, encoding: "utf8", stdio: "pipe" }
   );
   if (result.status !== 0) {
     fail(
-      `wrangler could not initialize local D1:\n${result.stderr || result.stdout}`.trim()
+      `cf could not initialize local D1:\n${result.stderr || result.stdout}`.trim()
     );
   }
   return findLocalD1();
 }
 
-function applySeed(extras) {
+async function applySeed(extras) {
   if (!existsSync(SEED_PATH)) {
     fail(
       "no .emdash/seed.json; run `pnpm db:seed:export` from a checkout whose local admin has the schema, then commit the file"
     );
   }
-  const db = findLocalD1() ?? bootstrapLocalD1();
+  const db = findLocalD1() ?? (await bootstrapLocalD1());
   if (!db) {
     fail("could not locate the local D1 file after initializing it");
   }
@@ -213,7 +218,7 @@ const invokedDirectly =
 if (invokedDirectly) {
   const [mode, ...extras] = process.argv.slice(2);
   if (mode === "apply") {
-    applySeed(extras);
+    await applySeed(extras);
   } else if (mode === "export") {
     exportSeed(extras);
   } else {

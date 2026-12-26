@@ -3,46 +3,50 @@
   "version": "3.16.1",
   "private": true,
   "type": "module",
-  "engines": {
-    "node": "24.x"
-  },
   "scripts": {
-    "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview",
-    "test": "node --test",
-    "wrangler": "wrangler",
+    "cf": "cf",
     "check": "biome check .",
     "check:unsafe": "biome check --write --unsafe .",
     "check:write": "biome check --write .",
-    "typecheck": "astro sync && astro check",
-    "emdash": "emdash",
+    "db:push": "node scripts/db-push.mjs",
     "db:seed": "node scripts/db-seed.mjs apply",
     "db:seed:export": "node scripts/db-seed.mjs export",
-    "db:push": "node scripts/db-push.mjs"
+    "deploy": "cf deploy",
+    "deploy:preview": "cf previews deploy",
+    "dev": "astro dev",
+    "emdash": "emdash",
+    "generate-types": "cf workers types",
+    "preview": "astro preview",
+    "test": "node --test",
+    "typecheck": "astro sync && tsc --noEmit --runExternalCode"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.4.10",
-    "@astrojs/react": "^7.1.9",
-    "@emdash-cms/cloudflare": "^1.7.0",
-    "astro": "^7.4.11",
-    "emdash": "^1.7.0",
+    "@astrojs/cloudflare": "^15.0.0",
+    "@astrojs/react": "^7.1.11",
+    "@emdash-cms/cloudflare": "^1.8.0",
+    "astro": "^7.5.3",
+    "emdash": "^1.8.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.12",
-    "@biomejs/biome": "2.4.15",
-    "@cloudflare/workers-types": "^5.20261203.1",
+    "@astrojs/ts-content-mapper": "^0.2.1",
+    "@biomejs/biome": "2.6.12",
+    "@cloudflare/vite-plugin": "^2.2.3",
+    "@cloudflare/workers-types": "^5.20261223.1",
     "@tailwindcss/vite": "^4.3.5",
-    "@types/node": "^24.19.2",
-    "@types/react": "^19.3.3",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "cf": "^1.4.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.3",
-    "ultracite": "7.7.0",
-    "vite": "^8.3.8",
-    "wrangler": "^4.171.0"
+    "typescript": "^7.1.2",
+    "ultracite": "8.4.2",
+    "vite": "^8.4.6"
   },
-  "packageManager": "pnpm@10.28.0"
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": "24.x"
+  }
 }

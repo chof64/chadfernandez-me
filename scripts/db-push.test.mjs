@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { diffFields, drifts, extraFields } from "./emdash.mjs";
 
-const TEAM_SLUG_RE = /projects\.team/;
-const TITLE_SLUG_RE = /projects\.title/;
+const TEAM_SLUG_RE = /projects\.team/u;
+const TITLE_SLUG_RE = /projects\.title/u;
 
 test("diffs seed fields against live fields in both directions", () => {
   const collection = {

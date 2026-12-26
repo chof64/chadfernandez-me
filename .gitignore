@@ -17,8 +17,8 @@
 /.astro/
 /dist/
 
-# cloudflare
-/.wrangler/
+# cloudflare (cf CLI output, local state, generated types)
+.cloudflare/
 
 # production
 /build
@@ -47,3 +47,5 @@ uploads
 
 # typescript
 *.tsbuildinfo
+
+worker-configuration.d.ts

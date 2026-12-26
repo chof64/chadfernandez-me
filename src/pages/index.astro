@@ -18,11 +18,9 @@ import { getSafeSiteSettings } from "~/lib/site-settings";
 
 // No Cache API in local dev: fall back to a direct fetch.
 const contributionsStore = getContributionsStore();
-const cfContext = (
-  Astro.locals as unknown as {
-    cfContext?: { waitUntil?: (promise: Promise<unknown>) => void };
-  }
-).cfContext;
+const { cfContext } = Astro.locals as unknown as {
+  cfContext?: { waitUntil?: (promise: Promise<unknown>) => void };
+};
 const waitUntil = cfContext?.waitUntil?.bind(cfContext);
 
 const [contributions, siteSettings, projectResult, engagementResult] =
@@ -56,19 +54,19 @@ const contactLinkClass =
   <div class="mx-auto my-24 max-w-2xl px-6 sm:px-8">
     <section class="mt-16">
       <h1
-        class="animate-fade-up text-balance font-semibold text-4xl tracking-tight opacity-0 sm:text-5xl"
+        class="animate-fade-up text-4xl font-semibold tracking-tight text-balance opacity-0 sm:text-5xl"
       >
         Chad Fernandez
       </h1>
 
       <p
-        class="mt-2 animate-fade-up font-medium text-base text-muted-foreground opacity-0 [animation-delay:60ms]"
+        class="animate-fade-up text-muted-foreground mt-2 text-base font-medium opacity-0 [animation-delay:60ms]"
       >
         Software Engineer
       </p>
 
       <p
-        class="mt-5 max-w-xl animate-fade-up text-muted-foreground/80 leading-relaxed opacity-0 [animation-delay:90ms] sm:text-lg"
+        class="animate-fade-up text-muted-foreground/80 mt-5 max-w-xl leading-relaxed opacity-0 [animation-delay:90ms] sm:text-lg"
       >
         I’m Chad, a Full-Stack Software Engineer, builder, and problem solver
         from the Philippines with a degree in Information Technology. I enjoy
@@ -78,7 +76,7 @@ const contactLinkClass =
       </p>
 
       <div
-        class="mt-6 flex animate-fade-up flex-wrap items-center gap-x-5 gap-y-2 opacity-0 [animation-delay:120ms]"
+        class="animate-fade-up mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 opacity-0 [animation-delay:120ms]"
       >
         <a class={contactLinkClass} href="mailto:contact@chadfernandez.me">
           email me

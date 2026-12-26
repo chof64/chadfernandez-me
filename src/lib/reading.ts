@@ -1,7 +1,8 @@
-import { extractPlainText, type PortableTextBlock } from "emdash";
+import type { PortableTextBlock } from "emdash";
+import { extractPlainText } from "emdash";
 
 const WORDS_PER_MINUTE = 200;
-const WHITESPACE_RE = /\s+/;
+const WHITESPACE_RE = /\s+/u;
 
 /** Estimated read time label ("1 min", "4 min") for CMS content. */
 export function readTimeLabel(

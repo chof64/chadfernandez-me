@@ -4,11 +4,16 @@
     "allowJs": true,
     "verbatimModuleSyntax": true,
     "noUncheckedIndexedAccess": true,
-    "baseUrl": ".",
     "paths": {
       "~/*": ["./src/*"]
     }
   },
-  "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["node_modules", "dist"]
+  "include": [".astro/types.d.ts", "**/*", "./.cloudflare/types/index.d.ts"],
+  "exclude": ["node_modules", "dist"],
+  "contentMappers": [
+    {
+      "package": "@astrojs/ts-content-mapper",
+      "extensions": [".astro"]
+    }
+  ]
 }

@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const SEED_PATH = join(root, ".emdash", "seed.json");
-const JSON_START_RE = /^[[{]/;
+const JSON_START_RE = /^[[{]/u;
 
 export function fail(message) {
   console.error(`db: ${message}`);
@@ -23,7 +23,7 @@ export function packageBin(packageName, binName) {
   if (!existsSync(packagePath)) {
     fail(`run \`pnpm install\` first (${packageName} is missing)`);
   }
-  const bin = JSON.parse(readFileSync(packagePath, "utf8")).bin;
+  const { bin } = JSON.parse(readFileSync(packagePath, "utf8"));
   const relative = typeof bin === "string" ? bin : bin[binName];
   if (!relative) {
     fail(`could not find the ${binName} binary in ${packageName}`);

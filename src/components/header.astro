@@ -1,7 +1,8 @@
 ---
-import { getMenuWithCacheHint, type MenuItem } from "emdash";
+import type { MenuItem } from "emdash";
+import { getMenuWithCacheHint } from "emdash";
 
-const TRAILING_SLASH_RE = /\/+$/;
+const TRAILING_SLASH_RE = /\/+$/u;
 const normalizePath = (path: string) =>
   path.replace(TRAILING_SLASH_RE, "") || "/";
 
@@ -65,7 +66,6 @@ const currentPath = normalizePath(Astro.url.pathname);
         return (
           <a
             aria-current={isCurrent ? "page" : undefined}
-            href={item.url}
             class:list={[
               "text-sm transition-colors hover:text-foreground",
               isCurrent
@@ -73,6 +73,7 @@ const currentPath = normalizePath(Astro.url.pathname);
                 : "text-muted-foreground",
               item.cssClasses,
             ]}
+            href={item.url}
             rel={item.target === "_blank" ? "noopener noreferrer" : undefined}
             target={item.target}
             title={item.titleAttr}
@@ -85,7 +86,7 @@ const currentPath = normalizePath(Astro.url.pathname);
 
     <button
       aria-label="Toggle color theme"
-      class="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:text-foreground active:scale-[0.97]"
+      class="text-muted-foreground hover:text-foreground grid size-9 shrink-0 place-items-center rounded-full transition active:scale-[0.97]"
       data-theme-toggle
       type="button"
     >

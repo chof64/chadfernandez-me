@@ -1,13 +1,12 @@
 import type { APIContext } from "astro";
-import {
-  type ContentEntry,
-  getEmDashCollection,
-  getEmDashEntry,
-  type InferCollectionData,
-  type SelectableReferences,
-  type SelectedReferences,
-  type TaxonomyTerm,
+import type {
+  ContentEntry,
+  InferCollectionData,
+  SelectableReferences,
+  SelectedReferences,
+  TaxonomyTerm,
 } from "emdash";
+import { getEmDashCollection, getEmDashEntry } from "emdash";
 
 export type PostData = InferCollectionData<"posts">;
 export type PostEntry = ContentEntry<PostData>;
@@ -41,7 +40,7 @@ const DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
 export function formatEntryDate(
   value: Date | string | null | undefined
 ): string | null {
-  if (value == null) {
+  if (value === null || value === undefined) {
     return null;
   }
   const date = value instanceof Date ? value : new Date(value);
@@ -98,7 +97,7 @@ interface SortableEntry {
 }
 
 function sortTimestamp(value: Date | string | null | undefined): number | null {
-  if (value == null) {
+  if (value === null || value === undefined) {
     return null;
   }
   const time = (value instanceof Date ? value : new Date(value)).getTime();

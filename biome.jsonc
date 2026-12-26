@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "files": {
-    "includes": ["!emdash-env.d.ts", "!.emdash/seed.json"]
+    "includes": ["!emdash-env.d.ts", "!.emdash/seed.json", "!**/*.md"]
   },
   "linter": {
     "rules": {
@@ -15,7 +15,7 @@
         "noUnknownAtRules": "off"
       },
       "nursery": {
-        "useSortedClasses": {
+        "useTailwindSortedClasses": {
           "level": "warn",
           "fix": "safe"
         }
@@ -29,6 +29,17 @@
         "rules": {
           "correctness": {
             "useJsxKeyInIterable": "off"
+          }
+        }
+      }
+    },
+    {
+      // The contribution graph is a scrollable region; tabindex="0" keeps it keyboard-focusable.
+      "includes": ["src/components/home-github.astro"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noNoninteractiveTabindex": "off"
           }
         }
       }
