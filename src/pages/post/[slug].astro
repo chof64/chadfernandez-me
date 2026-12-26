@@ -18,7 +18,7 @@ const [siteSettings, { entry: post, failed, isPreview }] = await Promise.all([
   getSafeSiteSettings(Astro.locals, Astro.cache, Astro.response.headers),
   getPublishedEntry("posts", slug, Astro.cache, {
     entryNoun: "post",
-    logTag: "blog",
+    logTag: "post",
   }),
 ]);
 
@@ -50,8 +50,8 @@ const title = data ? `${data.title} | ${siteName}` : `Blog | ${siteName}`;
         }
       : undefined}
   breadcrumbs={[
-    { name: "Blog", url: "/blog" },
-    ...(data ? [{ name: data.title, url: `/blog/${slug}` }] : []),
+    { name: "Blog", url: "/post" },
+    ...(data ? [{ name: data.title, url: `/post/${slug}` }] : []),
   ]}
   content={data ? { collection: "posts", id: data.id, slug: data.slug } : undefined}
   description={data?.excerpt}
@@ -62,7 +62,7 @@ const title = data ? `${data.title} | ${siteName}` : `Blog | ${siteName}`;
 >
   {failed || !post || !data ? (
     <DetailFallback
-      backHref="/blog"
+      backHref="/post"
       backLabel="All posts"
       message={failed
           ? "Something went wrong while loading this post. Please try again later."
@@ -71,7 +71,7 @@ const title = data ? `${data.title} | ${siteName}` : `Blog | ${siteName}`;
     />
   ) : (
     <DetailArticle
-      backHref="/blog"
+      backHref="/post"
       backLabel="All posts"
       displayDate={entryDisplayDate(data)}
       edit={post.edit}

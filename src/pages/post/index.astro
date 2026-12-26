@@ -6,7 +6,7 @@ import { getSafeSiteSettings } from "~/lib/site-settings";
 
 const [siteSettings, { entries: posts, failed }] = await Promise.all([
   getSafeSiteSettings(Astro.locals, Astro.cache, Astro.response.headers),
-  listPublishedEntries("posts", Astro.cache, "blog"),
+  listPublishedEntries("posts", Astro.cache, "post"),
 ]);
 
 setPageCacheHeaders({
@@ -23,7 +23,7 @@ const isEmpty = !failed && linkablePosts.length === 0;
 ---
 
 <Layout
-  breadcrumbs={[{ name: "Blog", url: "/blog" }]}
+  breadcrumbs={[{ name: "Blog", url: "/post" }]}
   description={`Articles and notes by ${siteName}.`}
   siteSettings={siteSettings}
   title={`Blog | ${siteName}`}
@@ -52,7 +52,7 @@ const isEmpty = !failed && linkablePosts.length === 0;
             <li>
               <a
                 class="-mx-4 block rounded-xl px-4 py-4 transition-colors hover:bg-muted/50"
-                href={`/blog/${post.data.slug}`}
+                href={`/post/${post.data.slug}`}
               >
                 {displayDate && (
                   <p class="text-muted-foreground text-sm">{displayDate}</p>
