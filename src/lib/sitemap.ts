@@ -12,15 +12,15 @@ export const CUSTOM_SITEMAP_ROUTES: readonly string[] = [
   "/engagements",
 ];
 
-const TRAILING_SLASH_RE = /\/+$/;
-const AMP_RE = /&/g;
-const LT_RE = /</g;
-const GT_RE = />/g;
-const QUOT_RE = /"/g;
-const APOS_RE = /'/g;
-const SITEMAP_BLOCK_RE = /<sitemap\b[^>]*>([\s\S]*?)<\/sitemap>/gi;
-const LOC_RE = /<loc>([\s\S]*?)<\/loc>/i;
-const LASTMOD_RE = /<lastmod>([\s\S]*?)<\/lastmod>/i;
+const TRAILING_SLASH_RE = /\/+$/u;
+const AMP_RE = /&/gu;
+const LT_RE = /</gu;
+const GT_RE = />/gu;
+const QUOT_RE = /"/gu;
+const APOS_RE = /'/gu;
+const SITEMAP_BLOCK_RE = /<sitemap\b[^>]*>(?<body>[\s\S]*?)<\/sitemap>/giu;
+const LOC_RE = /<loc>(?<loc>[\s\S]*?)<\/loc>/iu;
+const LASTMOD_RE = /<lastmod>(?<lastmod>[\s\S]*?)<\/lastmod>/iu;
 
 interface SitemapIndexItem {
   lastmod?: string;
@@ -73,17 +73,17 @@ export function buildUrlsetXml(
 function extractSitemapIndexItems(xml: string): SitemapIndexItem[] {
   const items: SitemapIndexItem[] = [];
   for (const match of xml.matchAll(SITEMAP_BLOCK_RE)) {
-    const block = match[1];
+    const block = match.groups?.body;
     if (!block) {
       continue;
     }
     const locMatch = LOC_RE.exec(block);
-    const rawLoc = locMatch?.[1]?.trim();
+    const rawLoc = locMatch?.groups?.loc?.trim();
     if (!rawLoc) {
       continue;
     }
     const lastmodMatch = LASTMOD_RE.exec(block);
-    const rawLastmod = lastmodMatch?.[1]?.trim();
+    const rawLastmod = lastmodMatch?.groups?.lastmod?.trim();
     items.push({
       loc: unescapeXml(rawLoc),
       ...(rawLastmod ? { lastmod: unescapeXml(rawLastmod) } : {}),

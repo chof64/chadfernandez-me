@@ -26,7 +26,7 @@ const dayFormatter = new Intl.DateTimeFormat("en-US", {
 export const contributionDayLabel = (date: string, count: number) =>
   `${count} ${count === 1 ? "contribution" : "contributions"} on ${dayFormatter.format(dateFromIso(date))}`;
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
 
 const isValidIsoDate = (value: string) => {
   if (!ISO_DATE.test(value)) {
@@ -220,7 +220,7 @@ export const fetchCachedGitHubContributions = async (
 };
 
 export const toWeeks = (contributions: Contribution[]) => {
-  const first = contributions[0];
+  const [first] = contributions;
 
   if (!first) {
     throw new Error("Missing contribution data");

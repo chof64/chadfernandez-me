@@ -1,37 +1,37 @@
 # Deployment Guide (Cloudflare Dashboard)
 
-This project deploys to Cloudflare Workers via **Workers Builds** Git integration using `wrangler.toml`.
+This project deploys to Cloudflare Workers via **Workers Builds** Git integration using `cloudflare.config.ts`.
 
 ## 1. Build Configuration (`Settings > Build`)
 
 Configure your Worker in **Cloudflare Dashboard > Workers & Pages > `chadfernandez-me` > Settings > Build**:
 
 - **Build command:** `pnpm build`
-- **Deploy command:** `pnpm wrangler deploy`
-- **Preview command (non-production branches):** `pnpm wrangler preview`
+- **Deploy command:** `pnpm deploy`
+- **Preview command (non-production branches):** `pnpm deploy:preview`
 - **Build variables:** None required (`site: "https://chadfernandez.me"` is configured in `astro.config.mjs`).
 
-## 2. Cloudflare Resources & Bindings (`wrangler.toml`)
+## 2. Cloudflare Resources & Bindings (`cloudflare.config.ts`)
 
 ### Production
-`wrangler.toml` declares:
+`cloudflare.config.ts` declares:
 - **D1 (`DB`):** `chadfernandez-me-db`
 - **R2 (`MEDIA`):** `chadfernandez-me-media`
 - **Cron Trigger:** `* * * * *` (EmDash scheduled publishing and maintenance)
-- **`SESSION` KV namespace:** Added automatically by `@astrojs/cloudflare` for EmDash admin sessions
+- **`SESSION` KV namespace:** for EmDash admin sessions
 
-Production D1, R2, and `SESSION` KV resources auto-provision on the first `pnpm wrangler deploy`.
+Production D1, R2, and `SESSION` KV resources auto-provision on the first `pnpm deploy` (`cf deploy` provisions bindings by default).
 
 ### Branch Previews
-`wrangler preview` does **not** auto-create missing D1 or KV IDs. Before enabling branch previews:
+`cf previews deploy` does **not** auto-create missing D1 or KV IDs. Before enabling branch previews:
 
 1. Create isolated preview resources:
    ```sh
-   pnpm wrangler d1 create chadfernandez-me-db-preview
-   pnpm wrangler r2 bucket create chadfernandez-me-media-preview
-   pnpm wrangler kv namespace create chadfernandez-me-preview-session
+   pnpm cf d1 create --name chadfernandez-me-db-preview
+   pnpm cf r2 buckets create --name chadfernandez-me-media-preview
+   pnpm cf kv namespaces create --title chadfernandez-me-preview-session
    ```
-2. Add the returned `database_id` under `[[previews.d1_databases]]` and add `[[previews.kv_namespaces]]` (`binding = "SESSION"`, `id = "..."`) in `wrangler.toml`.
+2. Add the returned IDs to the `ctx.isPreview` branch of `cloudflare.config.ts` (`DB` name/id, `MEDIA` name, `SESSION` KV id).
 
 ## 3. Runtime Variables & Secrets (`Settings > Variables and Secrets`)
 
@@ -46,7 +46,7 @@ Add runtime values in **Settings > Variables and Secrets** (under **Production**
 
 ### SMTP Email (`EMAIL_SMTP_*`)
 
-EmDash's built-in SMTP transport uses `nodejs_compat` (enabled in `wrangler.toml`) and activates automatically when `EMAIL_SMTP_HOST`, `EMAIL_SMTP_USER`, and `EMAIL_SMTP_PASS` are present:
+EmDash's built-in SMTP transport uses `nodejs_compat` (enabled in `cloudflare.config.ts`) and activates automatically when `EMAIL_SMTP_HOST`, `EMAIL_SMTP_USER`, and `EMAIL_SMTP_PASS` are present:
 
 | Name | Type | Required | Notes |
 | --- | --- | --- | --- |

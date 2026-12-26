@@ -43,17 +43,19 @@ const title = data ? `${data.title} | ${siteName}` : `Blog | ${siteName}`;
 
 <Layout
   articleMeta={data
-      ? {
-          author,
-          modifiedTime: data.updatedAt?.toISOString() ?? null,
-          publishedTime: data.publishedAt?.toISOString() ?? null,
-        }
-      : undefined}
+    ? {
+        author,
+        modifiedTime: data.updatedAt?.toISOString() ?? null,
+        publishedTime: data.publishedAt?.toISOString() ?? null,
+      }
+    : undefined}
   breadcrumbs={[
     { name: "Blog", url: "/post" },
     ...(data ? [{ name: data.title, url: `/post/${slug}` }] : []),
   ]}
-  content={data ? { collection: "posts", id: data.id, slug: data.slug } : undefined}
+  content={data
+    ? { collection: "posts", id: data.id, slug: data.slug }
+    : undefined}
   description={data?.excerpt}
   image={data?.featured_image?.src}
   kind={data ? "content" : "custom"}
@@ -64,9 +66,11 @@ const title = data ? `${data.title} | ${siteName}` : `Blog | ${siteName}`;
     <DetailFallback
       backHref="/post"
       backLabel="All posts"
-      message={failed
+      message={
+        failed
           ? "Something went wrong while loading this post. Please try again later."
-          : "This post doesn't exist or was removed."}
+          : "This post doesn't exist or was removed."
+      }
       title={failed ? "Couldn't load this post" : "Post not found"}
     />
   ) : (

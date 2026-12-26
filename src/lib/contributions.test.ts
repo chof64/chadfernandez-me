@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { Contribution, ContributionsStore } from "./contributions.ts";
 import {
   alignScrollToCell,
   CONTRIBUTIONS_CACHE_TTL_MS,
-  type Contribution,
-  type ContributionsStore,
   contributionDayLabel,
   createContributionsStore,
   dateFromIso,

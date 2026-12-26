@@ -25,7 +25,7 @@ import {
   SEED_PATH,
 } from "./emdash.mjs";
 
-const LOCALHOST_RE = /^(localhost|127\.0\.0\.1|\[?::1\]?)$/;
+const LOCALHOST_RE = /^(?:localhost|127\.0\.0\.1|\[?::1\]?)$/u;
 
 function printHelp() {
   console.log(`Usage: pnpm db:push --url <site> [--token <token>] [--yes] [--dry-run] [--check]
@@ -48,6 +48,10 @@ const BOOLEAN_FLAGS = {
   "--yes": "yes",
 };
 
+/**
+ * @param {string[]} argv
+ * @returns {{ check: boolean, dryRun: boolean, token: string | null, url: string | null, yes: boolean }}
+ */
 function parseArgs(argv) {
   const options = {
     check: false,
@@ -285,8 +289,10 @@ async function main() {
   printPlan(plan);
 
   const pending = plan.creates.length + plan.adds.length;
+  // biome-ignore lint/suspicious/noUnnecessaryConditions: parseArgs assigns these flags via computed keys, which Biome can't track
   if (dryRun || check) {
     console.log(`db-push: dry run, nothing applied (${pending} pending)`);
+    // biome-ignore lint/suspicious/noUnnecessaryConditions: see above; --check sets this flag at runtime
     if (check && drifts(plan)) {
       fail(
         pending > 0

@@ -19,7 +19,7 @@ const builtinShimAliases =
   process.env.NODE_ENV === "development"
     ? []
     : ["fs", "path", "stream", "url"].map((name) => ({
-        find: new RegExp(`^${name}$`),
+        find: new RegExp(`^${name}$`, "u"),
         replacement: builtinShim(name),
       }));
 
