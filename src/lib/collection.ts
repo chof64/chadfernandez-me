@@ -141,11 +141,12 @@ export async function getPublishedEntry<
   collection: T,
   slug: string,
   cache?: APIContext["cache"],
-  options: { logTag?: string; references?: S } = {}
+  options: { entryNoun?: string; logTag?: string; references?: S } = {}
 ): Promise<
   EntryResult<ContentEntry<InferCollectionData<T>, SelectedReferences<T, S>>>
 > {
   const logTag = options.logTag ?? collection;
+  const entryNoun = options.entryNoun ?? collection;
   try {
     const { cacheHint, entry, error, isPreview } = await getEmDashEntry(
       collection,
@@ -160,7 +161,7 @@ export async function getPublishedEntry<
     }
     return { failed: false, isPreview, entry };
   } catch (error) {
-    console.error(`[${logTag}] Failed to load ${collection} "${slug}":`, error);
+    console.error(`[${logTag}] Failed to load ${entryNoun} "${slug}":`, error);
     if (cache?.enabled) {
       cache.set(false);
     }

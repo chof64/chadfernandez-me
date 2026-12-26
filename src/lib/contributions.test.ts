@@ -6,6 +6,7 @@ import {
   type Contribution,
   type ContributionsStore,
   contributionDayLabel,
+  createContributionsStore,
   dateFromIso,
   fetchCachedGitHubContributions,
   fetchGitHubContributions,
@@ -300,4 +301,40 @@ test("fetches directly without a store", async () => {
 
 test("has no contributions store outside Workers", () => {
   assert.equal(getContributionsStore(), null);
+});
+
+const fakeCache = () => {
+  const entries = new Map<string, Response>();
+  return {
+    match: async (key: Request) => entries.get(key.url)?.clone() ?? null,
+    put: (key: Request, response: Response) => {
+      entries.set(key.url, response.clone());
+      return Promise.resolve();
+    },
+  } as unknown as Cache;
+};
+
+test("round-trips the cache through the Cache API store", async () => {
+  const valid = [{ count: 1, date: "2026-11-10", level: 1 }];
+  const store = createContributionsStore(fakeCache());
+  const noFetch = (() => {
+    throw new Error("must not fetch");
+  }) as unknown as typeof fetch;
+
+  assert.deepEqual(
+    await fetchCachedGitHubContributions({
+      fetchImpl: stubFetch(valid),
+      now: () => NOW,
+      store,
+    }),
+    valid
+  );
+  assert.deepEqual(
+    await fetchCachedGitHubContributions({
+      fetchImpl: noFetch,
+      now: () => NOW,
+      store,
+    }),
+    valid
+  );
 });

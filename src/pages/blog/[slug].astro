@@ -16,7 +16,10 @@ import { getSafeSiteSettings } from "~/lib/site-settings";
 const slug = Astro.params.slug ?? "";
 const [siteSettings, { entry: post, failed, isPreview }] = await Promise.all([
   getSafeSiteSettings(Astro.locals, Astro.cache, Astro.response.headers),
-  getPublishedEntry("posts", slug, Astro.cache, { logTag: "blog" }),
+  getPublishedEntry("posts", slug, Astro.cache, {
+    entryNoun: "post",
+    logTag: "blog",
+  }),
 ]);
 
 setPageCacheHeaders({

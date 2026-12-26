@@ -20,6 +20,7 @@ const [siteSettings, { entry: project, failed, isPreview }] = await Promise.all(
   [
     getSafeSiteSettings(Astro.locals, Astro.cache, Astro.response.headers),
     getPublishedEntry("projects", slug, Astro.cache, {
+      entryNoun: "project",
       references: { engagements: true },
     }),
   ]
