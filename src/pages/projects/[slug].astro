@@ -1,37 +1,38 @@
 ---
 import { PortableText } from "emdash/ui";
-import ArrowLeftIcon from "~/components/arrow-left-icon.astro";
+import DetailArticle from "~/components/detail-article.astro";
+import DetailFallback from "~/components/detail-fallback.astro";
 import GitHubIcon from "~/components/github-icon.astro";
 import GlobeIcon from "~/components/globe-icon.astro";
 import Layout from "~/layouts/layout.astro";
 import {
-  formatProjectDate,
-  getPublishedProject,
-  projectDisplayDate,
-} from "~/lib/projects";
+  entryDisplayDate,
+  entryTerms,
+  entryUpdatedDate,
+  getPublishedEntry,
+} from "~/lib/collection";
+import { setPageCacheHeaders } from "~/lib/page-cache";
 import { readTimeLabel } from "~/lib/reading";
 import { getSafeSiteSettings } from "~/lib/site-settings";
 
 const slug = Astro.params.slug ?? "";
-const [siteSettings, { failed, isPreview, project }] = await Promise.all([
-  getSafeSiteSettings(Astro.locals, Astro.cache, Astro.response.headers),
-  getPublishedProject(slug, Astro.cache),
-]);
+const [siteSettings, { entry: project, failed, isPreview }] = await Promise.all(
+  [
+    getSafeSiteSettings(Astro.locals, Astro.cache, Astro.response.headers),
+    getPublishedEntry("projects", slug, Astro.cache, {
+      references: { engagements: true },
+    }),
+  ]
+);
 
-if (
-  !(
-    Astro.locals.user ||
-    siteSettings.staging ||
-    Astro.response.headers.has("Cache-Control")
-  )
-) {
-  Astro.response.headers.set(
-    "Cache-Control",
-    failed || isPreview
-      ? "no-store"
-      : "public, max-age=300, stale-while-revalidate=86400"
-  );
-}
+setPageCacheHeaders({
+  cache: Astro.cache,
+  failed,
+  headers: Astro.response.headers,
+  preview: isPreview,
+  staging: siteSettings.staging,
+  user: Astro.locals.user,
+});
 
 if (!(failed || project)) {
   Astro.response.status = 404;
@@ -39,14 +40,7 @@ if (!(failed || project)) {
 
 const siteName = siteSettings.title || "Chad Fernandez";
 const data = project?.data;
-const displayDate = data ? projectDisplayDate(data) : null;
-const readTime = data ? readTimeLabel(data.content) : null;
-const updatedDate =
-  data && data.updatedAt > (data.publishedAt ?? data.createdAt)
-    ? formatProjectDate(data.updatedAt)
-    : null;
 const author = data?.byline?.displayName ?? null;
-const terms = data?.terms ? Object.values(data.terms).flat() : [];
 const linkedEngagements =
   project?.references?.engagements.entries.filter(
     (engagement) => engagement.data.slug
@@ -72,117 +66,79 @@ const title = data ? `${data.title} | ${siteName}` : `Projects | ${siteName}`;
   siteSettings={siteSettings}
   title={title}
 >
-  <div class="mx-auto my-24 max-w-2xl px-6 sm:px-8">
-    <a
-      class="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-1.5 text-muted-foreground text-sm transition duration-150 hover:bg-muted hover:text-foreground active:scale-[0.97]"
-      href="/projects"
+  {failed || !project || !data ? (
+    <DetailFallback
+      backHref="/projects"
+      backLabel="All projects"
+      message={failed
+          ? "Something went wrong while loading this project. Please try again later."
+          : "This project doesn't exist or was removed."}
+      title={failed ? "Couldn't load this project" : "Project not found"}
+    />
+  ) : (
+    <DetailArticle
+      backHref="/projects"
+      backLabel="All projects"
+      displayDate={entryDisplayDate(data)}
+      edit={project.edit}
+      isPreview={isPreview}
+      previewMessage="You're viewing a preview. This project isn't published yet."
+      readTime={readTimeLabel(data.content)}
+      terms={entryTerms(data)}
+      title={data.title}
+      titleEdit={project.edit.title}
+      updatedDate={entryUpdatedDate(data)}
     >
-      <ArrowLeftIcon />
-      All projects
-    </a>
-
-    {failed || !project || !data ? (
-        <div class="mt-10">
-          <h1 class="font-semibold text-3xl tracking-tight">
-            {failed ? "Couldn't load this project" : "Project not found"}
-          </h1>
-          <p class="mt-3 text-muted-foreground/80 leading-relaxed">
-            {failed
-              ? "Something went wrong while loading this project. Please try again later."
-              : "This project doesn't exist or was removed."}
-          </p>
+      {(data.website || data.repository) && (
+        <div class="mt-6 flex flex-wrap gap-2.5" slot="media">
+          {data.website && (
+            <a
+              class="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-1.5 text-sm transition duration-150 hover:bg-muted active:scale-[0.97]"
+              href={data.website}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <GlobeIcon />
+              Visit Site
+            </a>
+          )}
+          {data.repository && (
+            <a
+              class="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-1.5 text-sm transition duration-150 hover:bg-muted active:scale-[0.97]"
+              href={data.repository}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <GitHubIcon />
+              View Repository
+            </a>
+          )}
         </div>
-      ) : (
-        <article class="mt-10" {...project.edit}>
-          {isPreview && (
-            <p class="mb-6 rounded-2xl border border-border bg-muted px-5 py-3.5 text-muted-foreground text-sm">
-              You're viewing a preview. This project isn't published yet.
-            </p>
-          )}
-
-          <h1
-            class="text-balance font-semibold text-3xl tracking-tight sm:text-4xl"
-            {...project.edit.title}
-          >
-            {data.title}
-          </h1>
-
-          {(readTime || displayDate) && (
-            <p class="group relative mt-4 w-fit text-muted-foreground text-sm">
-              {[readTime, displayDate].filter(Boolean).join(" · ")}
-              {updatedDate && (
-                <span class="pointer-events-none absolute top-full left-0 z-10 mt-1 hidden whitespace-nowrap rounded-lg border border-border bg-muted px-2.5 py-1 text-muted-foreground text-xs group-hover:block">
-                  Updated {updatedDate}
-                </span>
-              )}
-            </p>
-          )}
-
-          {terms.length > 0 && (
-            <ul class="mt-5 flex flex-wrap gap-2.5">
-              {terms.map((term) => (
-                <li
-                  class="rounded-full border border-border px-3.5 py-1.5 text-muted-foreground text-xs"
-                >
-                  {term.label}
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {(data.website || data.repository) && (
-            <div class="mt-6 flex flex-wrap gap-2.5">
-              {data.website && (
-                <a
-                  class="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-1.5 text-sm transition duration-150 hover:bg-muted active:scale-[0.97]"
-                  href={data.website}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                >
-                  <GlobeIcon />
-                  Visit Site
-                </a>
-              )}
-              {data.repository && (
-                <a
-                  class="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-1.5 text-sm transition duration-150 hover:bg-muted active:scale-[0.97]"
-                  href={data.repository}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                >
-                  <GitHubIcon />
-                  View Repository
-                </a>
-              )}
-            </div>
-          )}
-
-          <div class="emdash-prose mt-10">
-            <PortableText value={data.content} />
-          </div>
-
-          {linkedEngagements.length > 0 && (
-            <section class="mt-12">
-              <h2 class="font-medium text-muted-foreground text-sm">
-                {linkedEngagements.length === 1
-                  ? "Related engagement"
-                  : "Related engagements"}
-              </h2>
-              <ul class="mt-3 space-y-1.5">
-                {linkedEngagements.map((engagement) => (
-                  <li>
-                    <a
-                      class="text-sm hover:underline hover:underline-offset-4"
-                      href={`/engagements/${engagement.data.slug}`}
-                    >
-                      {engagement.data.title}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </article>
       )}
-  </div>
+      <div class="emdash-prose mt-10">
+        <PortableText value={data.content} />
+      </div>
+      {linkedEngagements.length > 0 && (
+        <section class="mt-12" slot="after">
+          <h2 class="font-medium text-muted-foreground text-sm">
+            {linkedEngagements.length === 1
+              ? "Related engagement"
+              : "Related engagements"}
+          </h2>
+          <ul class="mt-3 space-y-1.5">
+            {linkedEngagements.map((engagement) => (
+              <li>
+                <a
+                  class="text-sm hover:underline hover:underline-offset-4"
+                  href={`/engagements/${engagement.data.slug}`}
+                >
+                  {engagement.data.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </DetailArticle>
+  )}
 </Layout>

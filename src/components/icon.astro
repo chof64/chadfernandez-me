@@ -1,0 +1,21 @@
+---
+interface Props {
+  class?: string;
+  fill?: string;
+  stroke?: string;
+  strokeWidth?: number;
+}
+
+const { class: className = "size-4", fill, stroke, strokeWidth } = Astro.props;
+---
+
+<svg
+  aria-hidden="true"
+  class={className}
+  fill={fill}
+  stroke={stroke}
+  stroke-width={strokeWidth}
+  viewBox="0 0 24 24"
+>
+  <slot />
+</svg>

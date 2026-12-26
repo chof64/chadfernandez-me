@@ -4,50 +4,43 @@ import HomeGitHub from "~/components/home-github.astro";
 import HomeProjects from "~/components/home-projects.astro";
 import HomeSkills from "~/components/home-skills.astro";
 import Layout from "~/layouts/layout.astro";
-import { fetchGitHubContributions } from "~/lib/contributions";
+import { listPublishedEntries, selectFeatured } from "~/lib/collection";
 import {
-  listPublishedEngagements,
-  selectFeaturedEngagements,
-} from "~/lib/engagements";
-import { listPublishedProjects, selectFeaturedProjects } from "~/lib/projects";
+  fetchCachedGitHubContributions,
+  getContributionsStore,
+} from "~/lib/contributions";
+import { setPageCacheHeaders } from "~/lib/page-cache";
 import { getSafeSiteSettings } from "~/lib/site-settings";
+
+// No Cache API in local dev: fall back to a direct fetch.
+const contributionsStore = getContributionsStore();
+const cfContext = (
+  Astro.locals as unknown as {
+    cfContext?: { waitUntil?: (promise: Promise<unknown>) => void };
+  }
+).cfContext;
+const waitUntil = cfContext?.waitUntil?.bind(cfContext);
 
 const [contributions, siteSettings, projectResult, engagementResult] =
   await Promise.all([
-    fetchGitHubContributions(),
+    fetchCachedGitHubContributions({ store: contributionsStore, waitUntil }),
     getSafeSiteSettings(Astro.locals, Astro.cache, Astro.response.headers),
-    listPublishedProjects(Astro.cache),
-    listPublishedEngagements(Astro.cache),
+    listPublishedEntries("projects", Astro.cache),
+    listPublishedEntries("engagements", Astro.cache),
   ]);
 
-const featuredProjects = selectFeaturedProjects(projectResult.projects);
-const featuredEngagements = selectFeaturedEngagements(
-  engagementResult.engagements
-);
+const featuredProjects = selectFeatured(projectResult.entries);
+const featuredEngagements = selectFeatured(engagementResult.entries);
 const contentFailed = projectResult.failed || engagementResult.failed;
 
-if (
-  !(
-    Astro.locals.user ||
-    siteSettings.staging ||
-    Astro.response.headers.has("Cache-Control")
-  )
-) {
-  if (contributions && !contentFailed) {
-    Astro.response.headers.set(
-      "Cache-Control",
-      "public, max-age=300, stale-while-revalidate=86400"
-    );
-  } else {
-    if (Astro.cache?.enabled) {
-      Astro.cache.set({ maxAge: 60, swr: 0 });
-    }
-    Astro.response.headers.set(
-      "Cache-Control",
-      "public, max-age=0, must-revalidate"
-    );
-  }
-}
+setPageCacheHeaders({
+  cache: Astro.cache,
+  degraded: !(contributions && !contentFailed),
+  failed: false,
+  headers: Astro.response.headers,
+  staging: siteSettings.staging,
+  user: Astro.locals.user,
+});
 
 const contactLinkClass =
   "text-sm text-muted-foreground transition-colors hover:text-foreground hover:underline hover:underline-offset-4";

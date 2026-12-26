@@ -2,10 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   alignScrollToCell,
+  CONTRIBUTIONS_CACHE_TTL_MS,
   type Contribution,
+  type ContributionsStore,
   contributionDayLabel,
   dateFromIso,
+  fetchCachedGitHubContributions,
   fetchGitHubContributions,
+  getContributionsStore,
   getMonthLabels,
   isContribution,
   parseContributionsPayload,
@@ -162,4 +166,138 @@ test("fetches GitHub contributions and returns null on failure", async () => {
   assert.deepEqual(await fetchGitHubContributions(okFetch), valid);
   assert.equal(await fetchGitHubContributions(failFetch), null);
   assert.equal(await fetchGitHubContributions(throwFetch), null);
+});
+
+const stubFetch = (contributions: Contribution[]): typeof fetch =>
+  (() =>
+    Promise.resolve(
+      new Response(JSON.stringify({ contributions }), { status: 200 })
+    )) as unknown as typeof fetch;
+
+const memoryStore = (initial: unknown = null) => {
+  let value = initial;
+  const store: ContributionsStore = {
+    load: async () => value,
+    save: (payload) => {
+      value = payload;
+      return Promise.resolve();
+    },
+  };
+  return { store, peek: () => value };
+};
+
+const NOW = Date.UTC(2026, 11, 17);
+const freshEntry = (contributions: Contribution[]) => ({
+  contributions,
+  fetchedAt: NOW,
+});
+const staleEntry = (contributions: Contribution[]) => ({
+  contributions,
+  fetchedAt: NOW - CONTRIBUTIONS_CACHE_TTL_MS - 1,
+});
+
+test("serves fresh cache without fetching", async () => {
+  const cached = [{ count: 1, date: "2026-11-10", level: 1 }];
+  const { store } = memoryStore(freshEntry(cached));
+  const noFetch = (() => {
+    throw new Error("must not fetch");
+  }) as unknown as typeof fetch;
+
+  assert.deepEqual(
+    await fetchCachedGitHubContributions({
+      fetchImpl: noFetch,
+      now: () => NOW,
+      store,
+    }),
+    cached
+  );
+});
+
+test("fetches and stores on a cache miss", async () => {
+  const valid = [{ count: 2, date: "2026-11-11", level: 2 }];
+  const { peek, store } = memoryStore();
+
+  assert.deepEqual(
+    await fetchCachedGitHubContributions({
+      fetchImpl: stubFetch(valid),
+      now: () => NOW,
+      store,
+    }),
+    valid
+  );
+  assert.deepEqual(peek(), freshEntry(valid));
+});
+
+test("serves stale cache while refreshing in the background", async () => {
+  const stale = [{ count: 1, date: "2026-11-10", level: 1 }];
+  const valid = [{ count: 3, date: "2026-11-12", level: 3 }];
+  const { peek, store } = memoryStore(staleEntry(stale));
+  const background: Promise<unknown>[] = [];
+
+  assert.deepEqual(
+    await fetchCachedGitHubContributions({
+      fetchImpl: stubFetch(valid),
+      now: () => NOW,
+      store,
+      waitUntil: (promise) => {
+        background.push(promise);
+      },
+    }),
+    stale
+  );
+  assert.equal(background.length, 1);
+  await background[0];
+  assert.deepEqual(peek(), { contributions: valid, fetchedAt: NOW });
+});
+
+test("keeps stale cache when the refresh fails", async () => {
+  const stale = [{ count: 1, date: "2026-11-10", level: 1 }];
+  const { peek, store } = memoryStore(staleEntry(stale));
+  const failFetch = (() =>
+    Promise.resolve(
+      new Response("error", { status: 503 })
+    )) as unknown as typeof fetch;
+  const background: Promise<unknown>[] = [];
+
+  assert.deepEqual(
+    await fetchCachedGitHubContributions({
+      fetchImpl: failFetch,
+      now: () => NOW,
+      store,
+      waitUntil: (promise) => {
+        background.push(promise);
+      },
+    }),
+    stale
+  );
+  await background[0];
+  assert.deepEqual(peek(), staleEntry(stale));
+});
+
+test("treats an invalid cache entry as a miss", async () => {
+  const valid = [{ count: 1, date: "2026-11-10", level: 1 }];
+  const { peek, store } = memoryStore({ contributions: valid });
+
+  assert.deepEqual(
+    await fetchCachedGitHubContributions({
+      fetchImpl: stubFetch(valid),
+      now: () => NOW,
+      store,
+    }),
+    valid
+  );
+  assert.deepEqual(peek(), freshEntry(valid));
+});
+
+test("fetches directly without a store", async () => {
+  const valid = [{ count: 1, date: "2026-11-10", level: 1 }];
+
+  assert.deepEqual(
+    await fetchCachedGitHubContributions({ fetchImpl: stubFetch(valid) }),
+    valid
+  );
+});
+
+test("has no contributions store outside Workers", () => {
+  assert.equal(getContributionsStore(), null);
 });

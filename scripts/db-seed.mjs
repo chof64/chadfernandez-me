@@ -19,7 +19,8 @@ import {
   readFileSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   extractJson,
   fail,
@@ -118,23 +119,12 @@ function applySeed(extras) {
   ]);
 }
 
-/** Refuse to overwrite the seed when the fresh export drops schema. */
-function assertNoLostSchema(seed) {
-  let previous;
-  try {
-    previous = JSON.parse(readFileSync(SEED_PATH, "utf8"));
-  } catch {
-    fail("could not parse .emdash/seed.json as JSON");
-  }
-  const fresh = new Map(seed.collections.map((c) => [c.slug, c]));
+/** Collections/fields in `previous` that `seed` no longer has. */
+export function findLostSchema(seed, previous) {
+  const fresh = new Map((seed.collections ?? []).map((c) => [c.slug, c]));
   const lost = (previous.collections ?? [])
     .map((c) => c.slug)
     .filter((slug) => !fresh.has(slug));
-  if (lost.length > 0) {
-    fail(
-      `local database is missing collections in the committed seed (${lost.join(", ")}); export from the checkout with the full schema, or pass --force`
-    );
-  }
   const lostFields = [];
   for (const collection of previous.collections ?? []) {
     const freshSlugs = new Set(
@@ -145,6 +135,23 @@ function assertNoLostSchema(seed) {
         lostFields.push(`${collection.slug}.${field.slug}`);
       }
     }
+  }
+  return { lost, lostFields };
+}
+
+/** Refuse to overwrite the seed when the fresh export drops schema. */
+function assertNoLostSchema(seed) {
+  let previous;
+  try {
+    previous = JSON.parse(readFileSync(SEED_PATH, "utf8"));
+  } catch {
+    fail("could not parse .emdash/seed.json as JSON");
+  }
+  const { lost, lostFields } = findLostSchema(seed, previous);
+  if (lost.length > 0) {
+    fail(
+      `local database is missing collections in the committed seed (${lost.join(", ")}); export from the checkout with the full schema, or pass --force`
+    );
   }
   if (lostFields.length > 0) {
     fail(
@@ -200,11 +207,16 @@ function exportSeed(extras) {
   );
 }
 
-const [mode, ...extras] = process.argv.slice(2);
-if (mode === "apply") {
-  applySeed(extras);
-} else if (mode === "export") {
-  exportSeed(extras);
-} else {
-  fail("usage: db-seed.mjs <apply|export> [extra emdash args]");
+const invokedDirectly =
+  process.argv[1] !== undefined &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (invokedDirectly) {
+  const [mode, ...extras] = process.argv.slice(2);
+  if (mode === "apply") {
+    applySeed(extras);
+  } else if (mode === "export") {
+    exportSeed(extras);
+  } else {
+    fail("usage: db-seed.mjs <apply|export> [extra emdash args]");
+  }
 }

@@ -1,25 +1,21 @@
 ---
 import Layout from "~/layouts/layout.astro";
-import { listPublishedPosts, postDisplayDate } from "~/lib/posts";
+import { entryDisplayDate, listPublishedEntries } from "~/lib/collection";
+import { setPageCacheHeaders } from "~/lib/page-cache";
 import { getSafeSiteSettings } from "~/lib/site-settings";
 
-const [siteSettings, { failed, posts }] = await Promise.all([
+const [siteSettings, { entries: posts, failed }] = await Promise.all([
   getSafeSiteSettings(Astro.locals, Astro.cache, Astro.response.headers),
-  listPublishedPosts(Astro.cache),
+  listPublishedEntries("posts", Astro.cache, "blog"),
 ]);
 
-if (
-  !(
-    Astro.locals.user ||
-    siteSettings.staging ||
-    Astro.response.headers.has("Cache-Control")
-  )
-) {
-  Astro.response.headers.set(
-    "Cache-Control",
-    failed ? "no-store" : "public, max-age=300, stale-while-revalidate=86400"
-  );
-}
+setPageCacheHeaders({
+  cache: Astro.cache,
+  failed,
+  headers: Astro.response.headers,
+  staging: siteSettings.staging,
+  user: Astro.locals.user,
+});
 
 const siteName = siteSettings.title || "Chad Fernandez";
 const linkablePosts = posts.filter((post) => post.data.slug);
@@ -50,28 +46,29 @@ const isEmpty = !failed && linkablePosts.length === 0;
     )}
     {!(failed || isEmpty) && (
       <ul class="mt-12 space-y-2">
-        {linkablePosts.map((post) => (
-          <li>
-            <a
-              class="-mx-4 block rounded-xl px-4 py-4 transition-colors hover:bg-muted/50"
-              href={`/blog/${post.data.slug}`}
-            >
-              {postDisplayDate(post.data) && (
-                <p class="text-muted-foreground text-sm">
-                  {postDisplayDate(post.data)}
-                </p>
-              )}
-              <h2 class="mt-1.5 font-semibold text-xl tracking-tight">
-                {post.data.title}
-              </h2>
-              {post.data.excerpt && (
-                <p class="mt-1.5 line-clamp-2 text-muted-foreground/80 text-sm leading-relaxed">
-                  {post.data.excerpt}
-                </p>
-              )}
-            </a>
-          </li>
-        ))}
+        {linkablePosts.map((post) => {
+          const displayDate = entryDisplayDate(post.data);
+          return (
+            <li>
+              <a
+                class="-mx-4 block rounded-xl px-4 py-4 transition-colors hover:bg-muted/50"
+                href={`/blog/${post.data.slug}`}
+              >
+                {displayDate && (
+                  <p class="text-muted-foreground text-sm">{displayDate}</p>
+                )}
+                <h2 class="mt-1.5 font-semibold text-xl tracking-tight">
+                  {post.data.title}
+                </h2>
+                {post.data.excerpt && (
+                  <p class="mt-1.5 line-clamp-2 text-muted-foreground/80 text-sm leading-relaxed">
+                    {post.data.excerpt}
+                  </p>
+                )}
+              </a>
+            </li>
+          );
+        })}
       </ul>
     )}
   </div>
