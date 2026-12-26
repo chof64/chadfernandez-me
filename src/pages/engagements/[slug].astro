@@ -5,7 +5,6 @@ import DetailFallback from "~/components/detail-fallback.astro";
 import Layout from "~/layouts/layout.astro";
 import {
   entryDateRange,
-  entryDisplayDate,
   entryTerms,
   entryUpdatedDate,
   getPublishedEntry,
@@ -80,7 +79,7 @@ const title = data
     <DetailArticle
       backHref="/engagements"
       backLabel="All engagements"
-      displayDate={entryDateRange(data) ?? entryDisplayDate(data)}
+      displayDate={entryDateRange(data)}
       edit={engagement.edit}
       isPreview={isPreview}
       previewMessage="You're viewing a preview. This engagement isn't published yet."

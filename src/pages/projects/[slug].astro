@@ -7,7 +7,6 @@ import GlobeIcon from "~/components/globe-icon.astro";
 import Layout from "~/layouts/layout.astro";
 import {
   entryDateRange,
-  entryDisplayDate,
   entryTerms,
   entryUpdatedDate,
   getPublishedEntry,
@@ -81,7 +80,7 @@ const title = data ? `${data.title} | ${siteName}` : `Projects | ${siteName}`;
     <DetailArticle
       backHref="/projects"
       backLabel="All projects"
-      displayDate={entryDateRange(data) ?? entryDisplayDate(data)}
+      displayDate={entryDateRange(data)}
       edit={project.edit}
       isPreview={isPreview}
       previewMessage="You're viewing a preview. This project isn't published yet."
