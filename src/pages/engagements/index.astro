@@ -1,6 +1,10 @@
 ---
 import Layout from "~/layouts/layout.astro";
-import { entryDisplayDate, listPublishedEntries } from "~/lib/collection";
+import {
+  entryDateRange,
+  listPublishedEntries,
+  sortByDateDesc,
+} from "~/lib/collection";
 import { setPageCacheHeaders } from "~/lib/page-cache";
 import { getSafeSiteSettings } from "~/lib/site-settings";
 
@@ -18,8 +22,8 @@ setPageCacheHeaders({
 });
 
 const siteName = siteSettings.title || "Chad Fernandez";
-const linkableEngagements = engagements.filter(
-  (engagement) => engagement.data.slug
+const linkableEngagements = sortByDateDesc(
+  engagements.filter((engagement) => engagement.data.slug)
 );
 const isEmpty = !failed && linkableEngagements.length === 0;
 ---
@@ -51,7 +55,7 @@ const isEmpty = !failed && linkableEngagements.length === 0;
     {!(failed || isEmpty) && (
       <ul class="mt-12 space-y-2">
         {linkableEngagements.map((engagement) => {
-          const displayDate = entryDisplayDate(engagement.data);
+          const displayDate = entryDateRange(engagement.data);
           return (
             <li>
               <a

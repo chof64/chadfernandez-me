@@ -108,6 +108,16 @@
           "type": "url"
         },
         {
+          "slug": "start_date",
+          "label": "Start date",
+          "type": "datetime"
+        },
+        {
+          "slug": "end_date",
+          "label": "End date",
+          "type": "datetime"
+        },
+        {
           "slug": "content",
           "label": "Content",
           "type": "portableText",
@@ -152,6 +162,16 @@
           "slug": "featured",
           "label": "Featured",
           "type": "boolean"
+        },
+        {
+          "slug": "start_date",
+          "label": "Start date",
+          "type": "datetime"
+        },
+        {
+          "slug": "end_date",
+          "label": "End date",
+          "type": "datetime"
         },
         {
           "slug": "content",

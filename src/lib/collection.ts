@@ -70,6 +70,59 @@ export function entryUpdatedDate(
     : null;
 }
 
+interface RangedEntry {
+  end_date?: Date | string | null;
+  start_date?: Date | string | null;
+}
+
+/**
+ * Display date for an entry: a single date when only a start is set,
+ * or a "start – end" range when both are set. Null when neither is
+ * set (or neither is valid).
+ */
+export function entryDateRange(entry: RangedEntry): string | null {
+  const start = formatEntryDate(entry.start_date);
+  const end = formatEntryDate(entry.end_date);
+  if (start && end) {
+    return `${start} – ${end}`;
+  }
+  return start ?? end;
+}
+
+interface SortableEntry {
+  data: {
+    createdAt: Date | string;
+    end_date?: Date | string | null;
+    start_date?: Date | string | null;
+  };
+}
+
+function sortTimestamp(value: Date | string | null | undefined): number | null {
+  if (value == null) {
+    return null;
+  }
+  const time = (value instanceof Date ? value : new Date(value)).getTime();
+  return Number.isNaN(time) ? null : time;
+}
+
+function dateSortKey(entry: SortableEntry): number {
+  return (
+    sortTimestamp(entry.data.start_date) ??
+    sortTimestamp(entry.data.end_date) ??
+    sortTimestamp(entry.data.createdAt) ??
+    Number.NEGATIVE_INFINITY
+  );
+}
+
+/**
+ * Sort entries newest-first by their start date, falling back to end
+ * date, then creation date, when earlier values are missing or
+ * invalid. Returns a new array; the input order is unchanged.
+ */
+export function sortByDateDesc<E extends SortableEntry>(entries: E[]): E[] {
+  return [...entries].sort((a, b) => dateSortKey(b) - dateSortKey(a));
+}
+
 /** Flatten an entry's taxonomy terms across vocabularies. */
 export function entryTerms(
   entry: { terms?: Record<string, TaxonomyTerm[]> } | null | undefined
