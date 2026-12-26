@@ -2,7 +2,7 @@
 import GitHubIcon from "~/components/github-icon.astro";
 import GlobeIcon from "~/components/globe-icon.astro";
 import Layout from "~/layouts/layout.astro";
-import { listPublishedEntries } from "~/lib/collection";
+import { listPublishedEntries, sortByDateDesc } from "~/lib/collection";
 import { setPageCacheHeaders } from "~/lib/page-cache";
 import { getSafeSiteSettings } from "~/lib/site-settings";
 
@@ -20,7 +20,9 @@ setPageCacheHeaders({
 });
 
 const siteName = siteSettings.title || "Chad Fernandez";
-const linkableProjects = projects.filter((project) => project.data.slug);
+const linkableProjects = sortByDateDesc(
+  projects.filter((project) => project.data.slug)
+);
 const isEmpty = !failed && linkableProjects.length === 0;
 ---
 

@@ -44,6 +44,8 @@ export interface Project {
   featured?: boolean;
   repository?: string;
   website?: string;
+  start_date?: string;
+  end_date?: string;
   content?: PortableTextBlock[];
   createdAt: Date;
   updatedAt: Date;
@@ -60,6 +62,8 @@ export interface Engagement {
   title: string;
   excerpt?: string;
   featured?: boolean;
+  start_date?: string;
+  end_date?: string;
   content?: PortableTextBlock[];
   createdAt: Date;
   updatedAt: Date;

@@ -4,7 +4,11 @@ import HomeGitHub from "~/components/home-github.astro";
 import HomeProjects from "~/components/home-projects.astro";
 import HomeSkills from "~/components/home-skills.astro";
 import Layout from "~/layouts/layout.astro";
-import { listPublishedEntries, selectFeatured } from "~/lib/collection";
+import {
+  listPublishedEntries,
+  selectFeatured,
+  sortByDateDesc,
+} from "~/lib/collection";
 import {
   fetchCachedGitHubContributions,
   getContributionsStore,
@@ -29,8 +33,10 @@ const [contributions, siteSettings, projectResult, engagementResult] =
     listPublishedEntries("engagements", Astro.cache),
   ]);
 
-const featuredProjects = selectFeatured(projectResult.entries);
-const featuredEngagements = selectFeatured(engagementResult.entries);
+const featuredProjects = selectFeatured(sortByDateDesc(projectResult.entries));
+const featuredEngagements = selectFeatured(
+  sortByDateDesc(engagementResult.entries)
+);
 const contentFailed = projectResult.failed || engagementResult.failed;
 
 setPageCacheHeaders({
