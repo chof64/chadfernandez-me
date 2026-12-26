@@ -23,16 +23,21 @@ const [siteSettings, { entry: engagement, failed, isPreview }] =
     }),
   ]);
 
+const notFound = !(failed || engagement);
+
 setPageCacheHeaders({
   cache: Astro.cache,
   failed,
   headers: Astro.response.headers,
+  notFound,
   preview: isPreview,
   staging: siteSettings.staging,
   user: Astro.locals.user,
 });
 
-if (!(failed || engagement)) {
+if (failed) {
+  Astro.response.status = 503;
+} else if (notFound) {
   Astro.response.status = 404;
 }
 

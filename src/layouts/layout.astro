@@ -85,17 +85,18 @@ const pageCtx = createPublicPageContext({
     <Font cssVariable="--font-inter" preload />
     <script is:inline>
       (() => {
+        let stored = "";
         try {
-          const stored = localStorage.getItem("theme");
-          document.documentElement.classList.toggle(
-            "dark",
-            stored
-              ? stored === "dark"
-              : matchMedia("(prefers-color-scheme: dark)").matches
-          );
+          stored = localStorage.getItem("theme") ?? "";
         } catch {
           // localStorage can be unavailable in private browsing.
         }
+        document.documentElement.classList.toggle(
+          "dark",
+          stored
+            ? stored === "dark"
+            : matchMedia("(prefers-color-scheme: dark)").matches
+        );
       })();
     </script>
   </head>

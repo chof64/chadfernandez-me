@@ -41,7 +41,7 @@ export default defineConfig({
   },
   routeRules: {
     "/": {
-      maxAge: 3600,
+      maxAge: 43_200,
       swr: 604_800,
       tags: [
         "posts",
@@ -53,32 +53,32 @@ export default defineConfig({
       ],
     },
     "/post": {
-      maxAge: 3600,
+      maxAge: 86_400,
       swr: 604_800,
       tags: ["posts", "emdash:settings", "all"],
     },
     "/post/[slug]": {
-      maxAge: 3600,
+      maxAge: 86_400,
       swr: 604_800,
       tags: ["posts", "emdash:settings", "all"],
     },
     "/projects": {
-      maxAge: 3600,
+      maxAge: 86_400,
       swr: 604_800,
       tags: ["projects", "emdash:settings", "all"],
     },
     "/projects/[slug]": {
-      maxAge: 3600,
+      maxAge: 86_400,
       swr: 604_800,
       tags: ["projects", "emdash:settings", "all"],
     },
     "/engagements": {
-      maxAge: 3600,
+      maxAge: 86_400,
       swr: 604_800,
       tags: ["engagements", "emdash:settings", "all"],
     },
     "/engagements/[slug]": {
-      maxAge: 3600,
+      maxAge: 86_400,
       swr: 604_800,
       tags: ["engagements", "emdash:settings", "all"],
     },

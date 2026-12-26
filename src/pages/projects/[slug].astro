@@ -26,16 +26,21 @@ const [siteSettings, { entry: project, failed, isPreview }] = await Promise.all(
   ]
 );
 
+const notFound = !(failed || project);
+
 setPageCacheHeaders({
   cache: Astro.cache,
   failed,
   headers: Astro.response.headers,
+  notFound,
   preview: isPreview,
   staging: siteSettings.staging,
   user: Astro.locals.user,
 });
 
-if (!(failed || project)) {
+if (failed) {
+  Astro.response.status = 503;
+} else if (notFound) {
   Astro.response.status = 404;
 }
 

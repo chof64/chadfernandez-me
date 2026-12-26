@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { diffFields, drifts, extraFields } from "./emdash.mjs";
+import { planSchema } from "./db-push.mjs";
+import { diffFields, drifts, extractJson, extraFields } from "./emdash.mjs";
 
 const TEAM_SLUG_RE = /projects\.team/u;
 const TITLE_SLUG_RE = /projects\.title/u;
@@ -45,4 +46,47 @@ test("diffs seed fields against live fields in both directions", () => {
     drifts({ adds: [], creates: [], extras: [], mismatches: [], skips: [] }),
     false
   );
+});
+
+test("plans fields and skipped references for collections being created", () => {
+  const seed = {
+    collections: [
+      {
+        slug: "projects",
+        fields: [
+          { slug: "title", type: "string", required: true },
+          { slug: "team", type: "reference" },
+        ],
+      },
+    ],
+  };
+
+  const plan = planSchema(seed, [], () => {
+    throw new Error("should not fetch live fields for a new collection");
+  });
+
+  assert.deepEqual(
+    plan.creates.map((c) => c.slug),
+    ["projects"]
+  );
+  assert.deepEqual(
+    plan.adds.map((a) => `${a.collection.slug}.${a.field.slug}`),
+    ["projects.title"]
+  );
+  assert.equal(plan.skips.length, 1);
+  assert.match(plan.skips[0], TEAM_SLUG_RE);
+});
+
+test("extracts JSON past bracketed log preamble lines", () => {
+  const stdout = [
+    "[emdash] Connecting to target...",
+    "[warn] Local cache cold",
+    '{"collections":[{"slug":"posts"}]}',
+  ].join("\n");
+
+  assert.deepEqual(JSON.parse(extractJson(stdout)), {
+    collections: [{ slug: "posts" }],
+  });
+  assert.equal(extractJson("[info] no json here"), "");
+  assert.equal(extractJson('{\n  "nested": {}\n  {"only":"indented"}'), "");
 });

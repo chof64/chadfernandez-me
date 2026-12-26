@@ -5,6 +5,13 @@ const CONTRIBUTIONS_TIMEOUT_MS = 4000;
 /** How long a cached payload counts as fresh (12 hours). */
 export const CONTRIBUTIONS_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 
+/**
+ * How long Cloudflare's Cache API retains the cached payload (7 days).
+ * Longer than CONTRIBUTIONS_CACHE_TTL_MS so stale entries stay readable
+ * while a background refresh runs.
+ */
+export const CONTRIBUTIONS_STORE_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
+
 export interface Contribution {
   count: number;
   date: string;
@@ -123,7 +130,14 @@ export const createContributionsStore = (cache: Cache): ContributionsStore => {
       return hit ? await hit.json() : null;
     },
     save: async (payload) => {
-      await cache.put(key, Response.json(payload));
+      await cache.put(
+        key,
+        Response.json(payload, {
+          headers: {
+            "Cache-Control": `public, max-age=${CONTRIBUTIONS_STORE_MAX_AGE_SECONDS}`,
+          },
+        })
+      );
     },
   };
 };

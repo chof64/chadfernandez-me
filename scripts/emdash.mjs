@@ -54,12 +54,25 @@ export function runEmdash(args, { capture = false, timeoutMs = 120_000 } = {}) {
 
 /**
  * Extract the JSON payload from CLI stdout, skipping log/banner preamble.
- * Finds the first line starting with `[` or `{` and keeps everything after.
+ * Tries each unindented line starting with `[` or `{` and returns the first
+ * slice that parses as JSON, so bracketed log prefixes like `[emdash]` are
+ * skipped without scanning indented nested lines.
  */
 export function extractJson(output) {
   const lines = output.split("\n");
-  const start = lines.findIndex((line) => JSON_START_RE.test(line.trim()));
-  return start === -1 ? "" : lines.slice(start).join("\n");
+  for (let i = 0; i < lines.length; i += 1) {
+    if (!JSON_START_RE.test(lines[i])) {
+      continue;
+    }
+    const candidate = lines.slice(i).join("\n");
+    try {
+      JSON.parse(candidate);
+      return candidate;
+    } catch {
+      // Not the start of the JSON payload (e.g. a `[info]` log line).
+    }
+  }
+  return "";
 }
 
 /** Comparable shape of a field: type plus its boolean flags. */

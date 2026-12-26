@@ -10,8 +10,11 @@ import {
 export const prerender = false;
 
 export const GET: APIRoute = async (context) => {
-  const { cache, locals, url } = context;
-  const settings = await getSafeSiteSettings(locals, cache);
+  const { cache, locals, site, url } = context;
+  const headers = new Headers({
+    "Content-Type": "application/xml; charset=utf-8",
+  });
+  const settings = await getSafeSiteSettings(locals, cache, headers);
 
   let emdashXml: string | null = null;
   if (locals.emdash?.db) {
@@ -30,23 +33,28 @@ export const GET: APIRoute = async (context) => {
   }
 
   const isDegraded = emdashXml === null;
-  if (isDegraded && cache?.enabled) {
-    cache.set(false);
+  const noStore =
+    isDegraded ||
+    Boolean(settings.staging) ||
+    (headers.get("Cache-Control")?.includes("no-store") ?? false);
+  if (noStore) {
+    if (cache?.enabled) {
+      cache.set(false);
+    }
+    headers.set("Cache-Control", "no-store");
+  } else {
+    headers.set(
+      "Cache-Control",
+      "public, max-age=43200, stale-while-revalidate=86400"
+    );
   }
 
-  const siteUrl = resolveEmDashSiteUrl(settings, locals, url);
+  const siteUrl = resolveEmDashSiteUrl(settings, locals, site ?? url);
   const extraSitemaps =
     CUSTOM_SITEMAP_ROUTES.length > 0
       ? [`${siteUrl}${STATIC_SITEMAP_PATH}`]
       : [];
   const xml = mergeSitemapIndexXml(emdashXml, extraSitemaps);
 
-  return new Response(xml, {
-    status: 200,
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control":
-        isDegraded || settings.staging ? "no-store" : "public, max-age=3600",
-    },
-  });
+  return new Response(xml, { status: 200, headers });
 };
