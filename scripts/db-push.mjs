@@ -14,7 +14,9 @@
  * default), and non-localhost targets prompt for confirmation unless --yes.
  */
 import { existsSync, readFileSync } from "node:fs";
+import { resolve as resolvePath } from "node:path";
 import readline from "node:readline";
+import { fileURLToPath } from "node:url";
 import {
   diffFields,
   drifts,
@@ -170,8 +172,13 @@ function sameSupports(live, seed) {
   return a === b;
 }
 
-function computePlan(seed, url, token) {
-  const liveCollections = liveJson(["schema", "list"], url, token);
+/**
+ * Build a push plan from the seed and live schema data.
+ * Collections in `creates` are diffed against an empty field list so
+ * dry-runs and prompts include the fields and skipped relations that
+ * applying them will produce.
+ */
+export function planSchema(seed, liveCollections, getFields) {
   const liveBySlug = new Map(liveCollections.map((c) => [c.slug, c]));
   const seedSlugs = new Set(seed.collections.map((c) => c.slug));
   const creates = seed.collections.filter((c) => !liveBySlug.has(c.slug));
@@ -184,6 +191,9 @@ function computePlan(seed, url, token) {
   for (const collection of seed.collections) {
     const live = liveBySlug.get(collection.slug);
     if (!live) {
+      const diff = diffFields(collection, []);
+      adds.push(...diff.adds.map((field) => ({ collection, field })));
+      skips.push(...diff.skips);
       continue;
     }
     if (!sameSupports(live.supports, collection.supports)) {
@@ -191,7 +201,7 @@ function computePlan(seed, url, token) {
         `collection "${collection.slug}" (live supports: ${(live.supports ?? []).join(", ")}; seed supports: ${(collection.supports ?? []).join(", ")})`
       );
     }
-    const fields = liveFields(url, token, collection.slug);
+    const fields = getFields(collection.slug);
     const diff = diffFields(collection, fields);
     adds.push(...diff.adds.map((field) => ({ collection, field })));
     skips.push(...diff.skips);
@@ -199,6 +209,13 @@ function computePlan(seed, url, token) {
     extras.push(...extraFields(collection, fields));
   }
   return { adds, creates, extras, mismatches, skips };
+}
+
+function computePlan(seed, url, token) {
+  const liveCollections = liveJson(["schema", "list"], url, token);
+  return planSchema(seed, liveCollections, (slug) =>
+    liveFields(url, token, slug)
+  );
 }
 
 function printPlan(plan) {
@@ -320,11 +337,15 @@ async function main() {
   console.log(
     `db-push: done (${plan.creates.length} created, ${applied} added)`
   );
-  reportDrift(plan);
+  const after = computePlan(seed, url, token);
+  if (drifts(after)) {
+    printPlan(after);
+    reportDrift(after);
+  }
 }
 
-function reportDrift({ extras, mismatches, skips }) {
-  if (skips.length === 0 && mismatches.length === 0 && extras.length === 0) {
+function reportDrift(plan) {
+  if (!drifts(plan)) {
     return;
   }
   fail(
@@ -332,4 +353,9 @@ function reportDrift({ extras, mismatches, skips }) {
   );
 }
 
-await main();
+const invokedDirectly =
+  process.argv[1] !== undefined &&
+  resolvePath(process.argv[1]) === fileURLToPath(import.meta.url);
+if (invokedDirectly) {
+  await main();
+}

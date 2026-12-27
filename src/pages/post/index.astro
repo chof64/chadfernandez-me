@@ -17,6 +17,10 @@ setPageCacheHeaders({
   user: Astro.locals.user,
 });
 
+if (failed) {
+  Astro.response.status = 503;
+}
+
 const siteName = siteSettings.title || "Chad Fernandez";
 const linkablePosts = posts.filter((post) => post.data.slug);
 const isEmpty = !failed && linkablePosts.length === 0;

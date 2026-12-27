@@ -10,40 +10,55 @@ interface PageCacheOptions {
   degraded?: boolean;
   failed: boolean;
   headers: Headers;
+  /** Missing entry (404): keep edge cache tags, but make browsers revalidate. */
+  notFound?: boolean;
   preview?: boolean;
   staging?: boolean;
   user?: unknown;
 }
 
 /**
- * Set the browser Cache-Control header for a public page. Skips when a
- * header is already set (staging and load failures set `no-store`
- * earlier), and for logged-in viewers.
+ * Set the browser Cache-Control header and finalize Astro route caching for a
+ * public page.
  *
- * Note: skipping the header for logged-in viewers does not stop edge
- * caching — data loaders merge their cache tags before this runs. That is
- * safe today because nothing rendered is personalized.
+ * Load failures, draft previews, and staging always disable route caching and
+ * emit `no-store` — even for signed-in users — so later components (like
+ * Header) and concurrent loaders cannot re-enable caching.
+ *
+ * For normal pages, skipping the header for signed-in viewers does not stop
+ * edge caching; that is safe because public page markup is not personalized.
  */
 export function setPageCacheHeaders({
   cache,
   degraded = false,
   failed,
   headers,
+  notFound = false,
   preview = false,
   staging = false,
   user,
 }: PageCacheOptions): void {
-  if (user || staging || headers.has("Cache-Control")) {
-    return;
-  }
-  if (failed || preview) {
+  if (failed || preview || staging) {
+    if (cache?.enabled) {
+      cache.set(false);
+    }
     headers.set("Cache-Control", "no-store");
     return;
   }
-  if (degraded) {
+  const noStore = headers.get("Cache-Control")?.includes("no-store") ?? false;
+  if (noStore) {
     if (cache?.enabled) {
-      cache.set({ maxAge: 60, swr: 0 });
+      cache.set(false);
     }
+    return;
+  }
+  if (degraded && cache?.enabled) {
+    cache.set({ maxAge: 60, swr: 0 });
+  }
+  if (user || headers.has("Cache-Control")) {
+    return;
+  }
+  if (degraded || notFound) {
     headers.set("Cache-Control", DEGRADED_CACHE_CONTROL);
     return;
   }

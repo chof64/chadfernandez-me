@@ -302,12 +302,21 @@ test("has no contributions store outside Workers", () => {
   assert.equal(getContributionsStore(), null);
 });
 
+const MAX_AGE_RE = /max-age=(?<seconds>\d+)/u;
+
 const fakeCache = () => {
   const entries = new Map<string, Response>();
   return {
     match: async (key: Request) => entries.get(key.url)?.clone() ?? null,
     put: (key: Request, response: Response) => {
-      entries.set(key.url, response.clone());
+      // Match Cloudflare Workers Cache API: silently ignore responses without
+      // a positive Cache-Control max-age.
+      const match = MAX_AGE_RE.exec(
+        response.headers.get("Cache-Control") ?? ""
+      );
+      if (Number(match?.groups?.seconds) > 0) {
+        entries.set(key.url, response.clone());
+      }
       return Promise.resolve();
     },
   } as unknown as Cache;
