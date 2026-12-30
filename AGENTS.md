@@ -1,7 +1,7 @@
 # AGENTS.md
 
 ## Project
-Personal website: Astro 7, EmDash CMS (Cloudflare D1 + R2), Tailwind v4, Biome linting.
+Personal website: Astro 7, EmDash CMS (Cloudflare D1 + R2), Tailwind v4, Oxlint + Oxfmt (`oxlint.config.ts`, `oxfmt.config.ts`).
 
 ## Critical Rules
 1. Use `~/` path alias for all imports (maps to `src/`)
@@ -9,7 +9,7 @@ Personal website: Astro 7, EmDash CMS (Cloudflare D1 + R2), Tailwind v4, Biome l
 3. Keep the existing Tailwind tokens and `globals.css`/`local.css` structure.
 
 ## After Making Changes
-Run `pnpm check`, `pnpm typecheck`, and `pnpm test` to verify lint, formatting (Biome), types, and the contribution label logic.
+Run `pnpm check`, `pnpm typecheck`, and `pnpm test` to verify lint, formatting (Oxlint + Oxfmt), types, and the contribution label logic.
 Run `pnpm build` when changing build config, dependencies, routes, or assets.
 
 ## Commands
@@ -26,9 +26,9 @@ Run `pnpm build` when changing build config, dependencies, routes, or assets.
 | `pnpm db:seed` | Apply `.emdash/seed.json` to the local D1 database |
 | `pnpm db:seed:export` | Regenerate `.emdash/seed.json` from the local D1 database |
 | `pnpm db:push` | Push `.emdash/seed.json` schema to a live instance (additive; needs `--url`) |
-| `pnpm check` | Biome lint |
-| `pnpm check:write` | Fix safe Biome issues |
-| `pnpm check:unsafe` | Fix all Biome issues |
+| `pnpm check` | Oxlint + Oxfmt check |
+| `pnpm check:write` | Fix safe Oxlint issues, format with Oxfmt |
+| `pnpm check:unsafe` | Fix all Oxlint issues, format with Oxfmt |
 | `pnpm typecheck` | Astro sync and type check |
 | `pnpm test` | Node test runner for contribution label logic |
 

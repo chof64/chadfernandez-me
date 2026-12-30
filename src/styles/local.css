@@ -26,7 +26,7 @@
   }
 }
 
-/* biome-ignore lint/suspicious/useBaseline: ::selection is supported in all browsers; removing it would drop selection styling. */
+/* ::selection is supported in all browsers; removing it would drop selection styling. */
 ::selection {
   color: var(--background);
   background-color: var(--foreground);

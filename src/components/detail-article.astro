@@ -1,5 +1,6 @@
 ---
 import type { EditProxy, FieldAnnotation } from "emdash";
+
 import DetailBackLink from "./detail-back-link.astro";
 
 interface Props {
@@ -36,21 +37,21 @@ const meta = [readTime, displayDate].filter(Boolean).join(" · ");
   <DetailBackLink href={backHref} label={backLabel} />
   <article class="mt-10" {...edit}>
     {isPreview && (
-      <p class="border-border bg-muted text-muted-foreground mb-6 rounded-2xl border px-5 py-3.5 text-sm">
+      <p class="mb-6 rounded-2xl border border-border bg-muted px-5 py-3.5 text-sm text-muted-foreground">
         {previewMessage}
       </p>
     )}
     <h1
       class="text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
-      {...titleEdit ?? {}}
+      {...(titleEdit ?? {})}
     >
       {title}
     </h1>
     {meta && (
-      <p class="group text-muted-foreground relative mt-4 w-fit text-sm">
+      <p class="group relative mt-4 w-fit text-sm text-muted-foreground">
         {meta}
         {updatedDate && (
-          <span class="border-border bg-muted text-muted-foreground pointer-events-none absolute top-full left-0 z-10 mt-1 hidden rounded-lg border px-2.5 py-1 text-xs whitespace-nowrap group-hover:block">
+          <span class="pointer-events-none absolute top-full left-0 z-10 mt-1 hidden rounded-lg border border-border bg-muted px-2.5 py-1 text-xs whitespace-nowrap text-muted-foreground group-hover:block">
             Updated {updatedDate}
           </span>
         )}
@@ -59,7 +60,7 @@ const meta = [readTime, displayDate].filter(Boolean).join(" · ");
     {terms.length > 0 && (
       <ul class="mt-5 flex flex-wrap gap-2.5">
         {terms.map((term) => (
-          <li class="border-border text-muted-foreground rounded-full border px-3.5 py-1.5 text-xs">
+          <li class="rounded-full border border-border px-3.5 py-1.5 text-xs text-muted-foreground">
             {term.label}
           </li>
         ))}

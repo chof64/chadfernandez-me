@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+
 import cloudflare from "@astrojs/cloudflare";
 import { cacheCloudflare } from "@astrojs/cloudflare/cache";
 import react from "@astrojs/react";
@@ -14,7 +15,7 @@ import emdash from "emdash/astro";
 // Dev is excluded: it runs on real Node, where bare builtin requires work
 // natively, and dev's module runner cannot serve these shims to CJS callers.
 const builtinShim = (name) =>
-  fileURLToPath(new URL(`./src/shims/node-${name}.ts`, import.meta.url));
+  fileURLToPath(new URL(`src/shims/node-${name}.ts`, import.meta.url));
 const builtinShimAliases =
   process.env.NODE_ENV === "development"
     ? []

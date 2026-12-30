@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+
 import { getSafeSiteSettings, resolveEmDashSiteUrl } from "~/lib/site-settings";
 import { buildUrlsetXml, CUSTOM_SITEMAP_ROUTES } from "~/lib/sitemap";
 

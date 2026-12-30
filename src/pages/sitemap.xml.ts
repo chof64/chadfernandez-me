@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { GET as getEmDashSitemapIndex } from "emdash/internal/routes/sitemap.xml";
+
 import { getSafeSiteSettings, resolveEmDashSiteUrl } from "~/lib/site-settings";
 import {
   CUSTOM_SITEMAP_ROUTES,

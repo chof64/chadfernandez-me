@@ -14,9 +14,9 @@
  * default), and non-localhost targets prompt for confirmation unless --yes.
  */
 import { existsSync, readFileSync } from "node:fs";
-import { resolve as resolvePath } from "node:path";
+import path from "node:path";
 import readline from "node:readline";
-import { fileURLToPath } from "node:url";
+
 import {
   diffFields,
   drifts,
@@ -51,8 +51,8 @@ const BOOLEAN_FLAGS = {
 };
 
 /**
- * @param {string[]} argv
- * @returns {{ check: boolean, dryRun: boolean, token: string | null, url: string | null, yes: boolean }}
+ * @param {string[]} argv - CLI arguments after the script name.
+ * @returns {{ check: boolean, dryRun: boolean, token: string | null, url: string | null, yes: boolean }} Parsed options.
  */
 function parseArgs(argv) {
   const options = {
@@ -119,20 +119,20 @@ async function confirmApply(question) {
     output: process.stdout,
   });
   try {
-    return await new Promise((resolve) => {
-      let done = false;
-      const finish = (value) => {
-        if (!done) {
-          done = true;
-          resolve(value);
-        }
-      };
-      rl.question(`${question} [y/N] `, (answer) => {
-        const normalized = answer.trim().toLowerCase();
-        finish(normalized === "y" || normalized === "yes");
-      });
-      rl.on("close", () => finish(false));
+    const { promise, resolve } = Promise.withResolvers();
+    let done = false;
+    const finish = (value) => {
+      if (!done) {
+        done = true;
+        resolve(value);
+      }
+    };
+    rl.question(`${question} [y/N] `, (answer) => {
+      const normalized = answer.trim().toLowerCase();
+      finish(normalized === "y" || normalized === "yes");
     });
+    rl.on("close", () => finish(false));
+    return await promise;
   } finally {
     rl.close();
   }
@@ -150,7 +150,7 @@ function loadSeed() {
   }
   let seed;
   try {
-    seed = JSON.parse(readFileSync(SEED_PATH, "utf8"));
+    seed = JSON.parse(readFileSync(SEED_PATH, "utf-8"));
   } catch {
     fail("could not parse .emdash/seed.json as JSON");
   }
@@ -167,8 +167,8 @@ function liveFields(url, token, slug) {
 
 /** Order-insensitive comparison for `supports` arrays. */
 function sameSupports(live, seed) {
-  const a = [...(live ?? [])].sort().join(",");
-  const b = [...(seed ?? [])].sort().join(",");
+  const a = (live ?? []).toSorted().join(",");
+  const b = (seed ?? []).toSorted().join(",");
   return a === b;
 }
 
@@ -293,6 +293,15 @@ function applyAdds(seed, url, token) {
   return applied;
 }
 
+function reportDrift(plan) {
+  if (!drifts(plan)) {
+    return;
+  }
+  fail(
+    "target still differs from the seed: finish these steps in admin, then re-run"
+  );
+}
+
 async function main() {
   const { check, dryRun, token, url, yes } = parseArgs(process.argv.slice(2));
   if (!url) {
@@ -306,10 +315,8 @@ async function main() {
   printPlan(plan);
 
   const pending = plan.creates.length + plan.adds.length;
-  // biome-ignore lint/suspicious/noUnnecessaryConditions: parseArgs assigns these flags via computed keys, which Biome can't track
   if (dryRun || check) {
     console.log(`db-push: dry run, nothing applied (${pending} pending)`);
-    // biome-ignore lint/suspicious/noUnnecessaryConditions: see above; --check sets this flag at runtime
     if (check && drifts(plan)) {
       fail(
         pending > 0
@@ -344,18 +351,9 @@ async function main() {
   }
 }
 
-function reportDrift(plan) {
-  if (!drifts(plan)) {
-    return;
-  }
-  fail(
-    "target still differs from the seed: finish these steps in admin, then re-run"
-  );
-}
-
 const invokedDirectly =
   process.argv[1] !== undefined &&
-  resolvePath(process.argv[1]) === fileURLToPath(import.meta.url);
+  path.resolve(process.argv[1]) === import.meta.filename;
 if (invokedDirectly) {
   await main();
 }

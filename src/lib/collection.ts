@@ -119,7 +119,7 @@ function dateSortKey(entry: SortableEntry): number {
  * invalid. Returns a new array; the input order is unchanged.
  */
 export function sortByDateDesc<E extends SortableEntry>(entries: E[]): E[] {
-  return [...entries].sort((a, b) => dateSortKey(b) - dateSortKey(a));
+  return entries.toSorted((a, b) => dateSortKey(b) - dateSortKey(a));
 }
 
 /** Flatten an entry's taxonomy terms across vocabularies. */
@@ -187,7 +187,7 @@ export async function listPublishedEntries<T extends string>(
  */
 export async function getPublishedEntry<
   T extends string,
-  // biome-ignore lint/complexity/noBannedTypes: `{}` keeps unrequested references untyped (keyof {} is never), mirroring getEmDashEntry.
+  // eslint-disable-next-line typescript/ban-types, typescript/no-empty-object-type -- `{}` keeps unrequested references untyped (keyof {} is never), mirroring getEmDashEntry.
   S extends SelectableReferences<T> = {},
 >(
   collection: T,

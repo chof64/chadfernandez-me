@@ -29,11 +29,11 @@ interface SitemapIndexItem {
 
 export function escapeXml(value: string): string {
   return value
-    .replace(AMP_RE, "&amp;")
-    .replace(LT_RE, "&lt;")
-    .replace(GT_RE, "&gt;")
-    .replace(QUOT_RE, "&quot;")
-    .replace(APOS_RE, "&apos;");
+    .replaceAll(AMP_RE, "&amp;")
+    .replaceAll(LT_RE, "&lt;")
+    .replaceAll(GT_RE, "&gt;")
+    .replaceAll(QUOT_RE, "&quot;")
+    .replaceAll(APOS_RE, "&apos;");
 }
 
 function unescapeXml(value: string): string {
@@ -61,9 +61,7 @@ export function buildUrlsetXml(
 
   for (const path of routes) {
     const loc = new URL(path, base).href;
-    lines.push("  <url>");
-    lines.push(`    <loc>${escapeXml(loc)}</loc>`);
-    lines.push("  </url>");
+    lines.push("  <url>", `    <loc>${escapeXml(loc)}</loc>`, "  </url>");
   }
 
   lines.push("</urlset>");
@@ -121,8 +119,7 @@ export function mergeSitemapIndexXml(
   ];
 
   for (const entry of entries) {
-    lines.push("  <sitemap>");
-    lines.push(`    <loc>${escapeXml(entry.loc)}</loc>`);
+    lines.push("  <sitemap>", `    <loc>${escapeXml(entry.loc)}</loc>`);
     if (entry.lastmod) {
       lines.push(`    <lastmod>${escapeXml(entry.lastmod)}</lastmod>`);
     }

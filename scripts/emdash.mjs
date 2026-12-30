@@ -5,11 +5,10 @@
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import path from "node:path";
 
-export const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-export const SEED_PATH = join(root, ".emdash", "seed.json");
+export const root = path.resolve(import.meta.dirname, "..");
+export const SEED_PATH = path.join(root, ".emdash", "seed.json");
 const JSON_START_RE = /^[[{]/u;
 
 export function fail(message) {
@@ -18,17 +17,17 @@ export function fail(message) {
 }
 
 export function packageBin(packageName, binName) {
-  const packageDir = join(root, "node_modules", packageName);
-  const packagePath = join(packageDir, "package.json");
+  const packageDir = path.join(root, "node_modules", packageName);
+  const packagePath = path.join(packageDir, "package.json");
   if (!existsSync(packagePath)) {
     fail(`run \`pnpm install\` first (${packageName} is missing)`);
   }
-  const { bin } = JSON.parse(readFileSync(packagePath, "utf8"));
+  const { bin } = JSON.parse(readFileSync(packagePath, "utf-8"));
   const relative = typeof bin === "string" ? bin : bin[binName];
   if (!relative) {
     fail(`could not find the ${binName} binary in ${packageName}`);
   }
-  return join(packageDir, relative);
+  return path.join(packageDir, relative);
 }
 
 export function runEmdash(args, { capture = false, timeoutMs = 120_000 } = {}) {
@@ -37,7 +36,7 @@ export function runEmdash(args, { capture = false, timeoutMs = 120_000 } = {}) {
     [packageBin("emdash", "emdash"), ...args],
     {
       cwd: root,
-      encoding: "utf8",
+      encoding: "utf-8",
       maxBuffer: 256 * 1024 * 1024,
       stdio: capture ? "pipe" : "inherit",
       timeout: timeoutMs,
