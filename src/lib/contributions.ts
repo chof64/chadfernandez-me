@@ -228,7 +228,9 @@ export const fetchCachedGitHubContributions = async (
   if (deps.waitUntil) {
     deps.waitUntil(pending);
   } else {
-    pending.catch(() => undefined);
+    pending.catch(() => {
+      // Background refresh failed; stale data was already returned above.
+    });
   }
   return cached.contributions;
 };

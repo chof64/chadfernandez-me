@@ -1,5 +1,6 @@
 import type { APIContext } from "astro";
 import { getSiteSettingsWithCacheHint } from "emdash";
+
 import { normalizeSiteUrl } from "~/lib/sitemap";
 
 export type SafeSiteSettings = Awaited<

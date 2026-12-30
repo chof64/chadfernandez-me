@@ -1,5 +1,6 @@
 ---
 import { PortableText } from "emdash/ui";
+
 import DetailArticle from "~/components/detail-article.astro";
 import DetailFallback from "~/components/detail-fallback.astro";
 import Layout from "~/layouts/layout.astro";
@@ -54,20 +55,24 @@ const title = data
 ---
 
 <Layout
-  articleMeta={data
-    ? {
-        author,
-        modifiedTime: data.updatedAt?.toISOString() ?? null,
-        publishedTime: data.publishedAt?.toISOString() ?? null,
-      }
-    : undefined}
+  articleMeta={
+    data
+      ? {
+          author,
+          modifiedTime: data.updatedAt?.toISOString() ?? null,
+          publishedTime: data.publishedAt?.toISOString() ?? null,
+        }
+      : undefined
+  }
   breadcrumbs={[
     { name: "Engagements", url: "/engagements" },
     ...(data ? [{ name: data.title, url: `/engagements/${slug}` }] : []),
   ]}
-  content={data
-    ? { collection: "engagements", id: data.id, slug: data.slug }
-    : undefined}
+  content={
+    data
+      ? { collection: "engagements", id: data.id, slug: data.slug }
+      : undefined
+  }
   description={data?.excerpt}
   kind={data ? "content" : "custom"}
   siteSettings={siteSettings}
@@ -103,7 +108,7 @@ const title = data
       </div>
       {linkedProjects.length > 0 && (
         <section class="mt-12" slot="after">
-          <h2 class="text-muted-foreground text-sm font-medium">
+          <h2 class="text-sm font-medium text-muted-foreground">
             {linkedProjects.length === 1
               ? "Related project"
               : "Related projects"}

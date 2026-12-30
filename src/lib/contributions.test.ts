@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import type { Contribution, ContributionsStore } from "./contributions.ts";
 import {
   alignScrollToCell,
@@ -154,7 +155,7 @@ test("fetches GitHub contributions and returns null on failure", async () => {
   const valid = [{ count: 1, date: "2026-11-10", level: 1 }];
   const okFetch = (() =>
     Promise.resolve(
-      new Response(JSON.stringify({ contributions: valid }), { status: 200 })
+      Response.json({ contributions: valid }, { status: 200 })
     )) as unknown as typeof fetch;
   const failFetch = (() =>
     Promise.resolve(
@@ -171,13 +172,13 @@ test("fetches GitHub contributions and returns null on failure", async () => {
 const stubFetch = (contributions: Contribution[]): typeof fetch =>
   (() =>
     Promise.resolve(
-      new Response(JSON.stringify({ contributions }), { status: 200 })
+      Response.json({ contributions }, { status: 200 })
     )) as unknown as typeof fetch;
 
 const memoryStore = (initial: unknown = null) => {
   let value = initial;
   const store: ContributionsStore = {
-    load: async () => value,
+    load: () => Promise.resolve(value),
     save: (payload) => {
       value = payload;
       return Promise.resolve();
@@ -307,7 +308,8 @@ const MAX_AGE_RE = /max-age=(?<seconds>\d+)/u;
 const fakeCache = () => {
   const entries = new Map<string, Response>();
   return {
-    match: async (key: Request) => entries.get(key.url)?.clone() ?? null,
+    match: (key: Request) =>
+      Promise.resolve(entries.get(key.url)?.clone() ?? null),
     put: (key: Request, response: Response) => {
       // Match Cloudflare Workers Cache API: silently ignore responses without
       // a positive Cache-Control max-age.

@@ -1,5 +1,6 @@
 ---
 import { Image, PortableText } from "emdash/ui";
+
 import DetailArticle from "~/components/detail-article.astro";
 import DetailFallback from "~/components/detail-fallback.astro";
 import Layout from "~/layouts/layout.astro";
@@ -47,20 +48,22 @@ const title = data ? `${data.title} | ${siteName}` : `Blog | ${siteName}`;
 ---
 
 <Layout
-  articleMeta={data
-    ? {
-        author,
-        modifiedTime: data.updatedAt?.toISOString() ?? null,
-        publishedTime: data.publishedAt?.toISOString() ?? null,
-      }
-    : undefined}
+  articleMeta={
+    data
+      ? {
+          author,
+          modifiedTime: data.updatedAt?.toISOString() ?? null,
+          publishedTime: data.publishedAt?.toISOString() ?? null,
+        }
+      : undefined
+  }
   breadcrumbs={[
     { name: "Blog", url: "/post" },
     ...(data ? [{ name: data.title, url: `/post/${slug}` }] : []),
   ]}
-  content={data
-    ? { collection: "posts", id: data.id, slug: data.slug }
-    : undefined}
+  content={
+    data ? { collection: "posts", id: data.id, slug: data.slug } : undefined
+  }
   description={data?.excerpt}
   image={data?.featured_image?.src}
   kind={data ? "content" : "custom"}

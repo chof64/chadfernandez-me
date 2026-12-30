@@ -17,6 +17,12 @@ interface PageCacheOptions {
   user?: unknown;
 }
 
+function disableCachedRoute(cache: APIContext["cache"] | undefined): void {
+  if (cache?.enabled) {
+    cache.set(false);
+  }
+}
+
 /**
  * Set the browser Cache-Control header and finalize Astro route caching for a
  * public page.
@@ -39,17 +45,13 @@ export function setPageCacheHeaders({
   user,
 }: PageCacheOptions): void {
   if (failed || preview || staging) {
-    if (cache?.enabled) {
-      cache.set(false);
-    }
+    disableCachedRoute(cache);
     headers.set("Cache-Control", "no-store");
     return;
   }
   const noStore = headers.get("Cache-Control")?.includes("no-store") ?? false;
   if (noStore) {
-    if (cache?.enabled) {
-      cache.set(false);
-    }
+    disableCachedRoute(cache);
     return;
   }
   if (degraded && cache?.enabled) {

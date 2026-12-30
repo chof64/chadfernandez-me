@@ -3,9 +3,11 @@ import { Font } from "astro:assets";
 import type { BreadcrumbItem } from "emdash";
 import { createPublicPageContext } from "emdash/page";
 import { EmDashBodyEnd, EmDashBodyStart, EmDashHead } from "emdash/ui";
+
 import Header from "~/components/header.astro";
 import type { SafeSiteSettings } from "~/lib/site-settings";
 import { getSafeSiteSettings, resolveEmDashSiteUrl } from "~/lib/site-settings";
+
 import "~/styles/local.css";
 
 interface Props {
@@ -76,11 +78,11 @@ const pageCtx = createPublicPageContext({
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8">
-    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
     {!hasCmsFavicon && <link href="/favicon.ico" rel="icon" />}
     <title>{title}</title>
-    <meta content="en_US" property="og:locale">
+    <meta content="en_US" property="og:locale" />
     <EmDashHead page={pageCtx} />
     <Font cssVariable="--font-inter" preload />
     <script is:inline>
@@ -103,7 +105,9 @@ const pageCtx = createPublicPageContext({
   <body class="antialiased transition-colors duration-200">
     <EmDashBodyStart page={pageCtx} />
     <Header />
-    <main><slot /></main>
+    <main>
+      <slot />
+    </main>
     <EmDashBodyEnd page={pageCtx} />
   </body>
 </html>

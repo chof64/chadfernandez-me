@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import { readTimeLabel } from "./reading.ts";
 
 test("estimates minutes at 200 words per minute", () => {

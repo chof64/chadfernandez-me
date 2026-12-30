@@ -19,8 +19,8 @@ import {
   readFileSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import path from "node:path";
+
 import {
   extractJson,
   fail,
@@ -30,7 +30,7 @@ import {
   SEED_PATH,
 } from "./emdash.mjs";
 
-const D1_DIR = join(
+const D1_DIR = path.join(
   root,
   ".cloudflare",
   "state",
@@ -62,7 +62,7 @@ function findLocalD1() {
       `found ${matches.length} local D1 files in ${D1_DIR}; delete stale state and retry`
     );
   }
-  return matches.length === 1 ? join(D1_DIR, matches[0]) : null;
+  return matches.length === 1 ? path.join(D1_DIR, matches[0]) : null;
 }
 
 async function d1DatabaseId() {
@@ -91,7 +91,7 @@ async function bootstrapLocalD1() {
       "--sql",
       "SELECT 1",
     ],
-    { cwd: root, encoding: "utf8", stdio: "pipe" }
+    { cwd: root, encoding: "utf-8", stdio: "pipe" }
   );
   if (result.status !== 0) {
     fail(
@@ -148,7 +148,7 @@ export function findLostSchema(seed, previous) {
 function assertNoLostSchema(seed) {
   let previous;
   try {
-    previous = JSON.parse(readFileSync(SEED_PATH, "utf8"));
+    previous = JSON.parse(readFileSync(SEED_PATH, "utf-8"));
   } catch {
     fail("could not parse .emdash/seed.json as JSON");
   }
@@ -204,7 +204,7 @@ function exportSeed(extras) {
   if (existsSync(SEED_PATH) && !force) {
     assertNoLostSchema(seed);
   }
-  mkdirSync(dirname(SEED_PATH), { recursive: true });
+  mkdirSync(path.dirname(SEED_PATH), { recursive: true });
   writeFileSync(SEED_PATH, `${JSON.stringify(seed, null, 2)}\n`);
   const summary = summarizeSeed(seed);
   console.log(
@@ -214,7 +214,7 @@ function exportSeed(extras) {
 
 const invokedDirectly =
   process.argv[1] !== undefined &&
-  resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+  path.resolve(process.argv[1]) === import.meta.filename;
 if (invokedDirectly) {
   const [mode, ...extras] = process.argv.slice(2);
   if (mode === "apply") {
